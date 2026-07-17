@@ -13,8 +13,8 @@ bin/
 .classpath
 .project
 
-# Saves gerados pelo jogo em tempo de execução
-saves/
+# Dados gerados pelo jogo em tempo de execução
+dados/
 
 # Sistema operacional
 .DS_Store

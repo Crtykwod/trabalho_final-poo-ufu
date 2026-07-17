@@ -1,10 +1,15 @@
-# Jogo de RPG — Projeto Final de POO
+# A Crônica da Masmorra — Projeto Final de POO
 
 Jogo de RPG por turnos desenvolvido como projeto final da disciplina de Programação
 Orientada a Objetos, em Java 17 com interface gráfica Swing e sem dependências externas.
 
-O jogador cria um herói (Guerreiro, Mago ou Arqueiro), gerencia inventário e itens,
-enfrenta monstros em batalhas por turnos e pode salvar e carregar o progresso.
+O jogador monta um grupo de três heróis (Guerreiro, Mago e Arqueiro), gerencia o
+inventário compartilhado e desce a masmorra numa sequência de batalhas por turnos —
+Goblin, Golem e o chefe Dragão Ancestral. O progresso é salvo automaticamente em
+arquivo texto legível e pode ser carregado a qualquer momento.
+
+Documentos de projeto: [arquitetura](docs/arquitetura.md) ·
+[direção visual](docs/design-visual.md)
 
 ## Requisitos
 
@@ -35,12 +40,12 @@ scripts/    scripts de compilação e execução
 
 | Conceito | Onde aparece |
 |---|---|
-| Herança | hierarquia de personagens e de itens |
-| Classe abstrata e polimorfismo | ações de combate e uso de itens |
-| Interface | contratos de combate e persistência |
-| Composição | herói é composto pelo seu inventário |
-| Agregação | batalha agrega herói e monstro |
-| Exceções customizadas | regras de jogo violadas (ex.: mana insuficiente) |
-| Persistência | salvar/carregar heróis em arquivo |
+| Herança | três hierarquias: personagens, itens e exceções |
+| Classe abstrata e polimorfismo | `atacar()` com 6 implementações distintas, narradas na Crônica |
+| Interface | `Usavel` (consumíveis) e `RepositorioDeGrupos` (persistência) |
+| Composição | o grupo cria seu inventário; a batalha cria sua crônica |
+| Agregação | inventário agrega itens (loot); batalha agrega grupo e monstro |
+| Exceções customizadas | hierarquia própria com base `JogoException` (6 exceções) |
+| Persistência | save em texto legível `chave=valor` com parser próprio |
 
 *(Tabela detalhada com classes e linhas no relatório em `docs/`.)*
