@@ -16,6 +16,10 @@ bin/
 # Dados gerados pelo jogo em tempo de execução
 dados/
 
+# Ferramentas locais de desenvolvimento (não fazem parte da entrega)
+.claude/
+CLAUDE.md
+
 # Sistema operacional
 .DS_Store
 Thumbs.db
