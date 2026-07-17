@@ -52,7 +52,9 @@ mesma chamada `atacar()` produz um golpe de espada, uma bola de fogo e uma flech
    criado no construtor), 8 slots. Uma única tela de inventário; sem ambiguidade de UML.
 4. **Semântica de equipar:** equipar uma `Arma` remove-a do inventário e a coloca no
    campo `armaEquipada` do herói (0..1, fora dos slots). Trocar de arma devolve a antiga
-   ao inventário; inventário cheio cancela a troca com `InventarioCheioException`.
+   ao inventário — como a nova sai primeiro, o espaço liberado garante a troca sem falha.
+   O gatilho demonstrável de `InventarioCheioException` é o loot de batalha com o
+   inventário lotado.
 5. **Bônus de arma lido no momento do ataque** (`forca + arma.getBonusDeDano()`), nunca
    "aplicado/removido" em atributo — elimina o bug clássico de bônus duplicado.
 6. **Turnos 100% síncronos no EDT.** Sem `Thread.sleep`, sem threads de jogo. O único
@@ -129,17 +131,17 @@ e `dados/historico.txt`.
 |---|---|---|---|
 | `Principal` | classe | `main()`: monta repositório, serviços, controlador e janela no EDT; `--demo` fixa a semente de `Sorte`. | cria e conecta as camadas |
 | `Sorte` | utilitária | `rolar(int)`, `chance(double)`, `fixarSemente(long)`. | usada por monstros e gerador |
-| `Personagem` | **abstrata** | `nome`, `pontosVida(Max)`, `forca`; `receberDano`, `curar`, `estaVivo`; **abstrato** `int atacar(Personagem alvo)` e `String descricaoDoAtaque()`. | raiz da 1ª hierarquia |
+| `Personagem` | **abstrata** | `nome`, `pontosVida(Max)`, `forca`; `receberDano`, `curar`, `estaVivo`; **abstrato** `String atacar(Personagem alvo)` — aplica o dano e devolve a linha narrativa da Crônica. | raiz da 1ª hierarquia |
 | `Heroi` | **abstrata** | `nivel`, `experiencia`, `armaEquipada`; `ganharExperiencia()` com subida de nível chamando o gancho **abstrato** `aoSubirDeNivel()`; **abstrato** `String usarHabilidadeEspecial(Personagem alvo) throws JogoException`; `danoBase()` = força + bônus da arma. | herda `Personagem`; **agrega** `Arma` 0..1 |
 | `Guerreiro` | classe | recurso `vigor`; `atacar()` = golpe físico; especial **Golpe Furioso** (dano dobrado consumindo vigor; sem vigor → golpe normal + aviso). | herda `Heroi` |
 | `Mago` | classe | recurso `mana`; `atacar()` = Bola de Fogo gastando mana (sem mana → golpe fraco de cajado); especial **Cura Arcana** lança `ManaInsuficienteException`. | herda `Heroi` |
 | `Arqueiro` | classe | recurso `flechasEncantadas`; `atacar()` = disparo com chance de crítico via `Sorte`; especial **Flecha Certeira** (crítico garantido consumindo flecha encantada; sem flechas → tiro normal + aviso). | herda `Heroi` |
 | `TipoDeHeroi` | enum | `GUERREIRO`, `MAGO`, `ARQUEIRO` — elimina String mágica entre GUI, serviço e save. | usado por serviço/persistência/GUI |
 | `GrupoDeHerois` | classe | `nome`, lista de `Heroi`, `batalhasVencidas`; cria seu `Inventario` no construtor; `herolvivos()`, `estaDerrotado()`, `distribuirExperiencia()`. | **compõe** `Inventario`; **agrega** `Heroi` 1..3 |
-| `Monstro` | **abstrata** | `recompensaXp`, `itemDeRecompensa` (loot entregue ao vencedor); mantém `atacar()` abstrato; `escolherAlvo(List<Heroi>)` via `Sorte`. | herda `Personagem`; **agrega** `Item` |
+| `Monstro` | **abstrata** | `recompensaXp`, `itemDeRecompensa` (loot entregue ao vencedor); mantém `atacar()` abstrato; `agir(List<Heroi>)` sorteia o alvo via `Sorte` e ataca (o Dragão sobrescreve). | herda `Personagem`; **agrega** `Item` |
 | `Goblin` | classe | nível 1: dano baixo com pequena variação. Implementação curta e didática. | herda `Monstro` |
 | `Golem` | classe | nível 2: dano alto, 30% de chance de errar. **[corte 2]** | herda `Monstro` |
-| `DragaoAncestral` | classe | chefe: a cada 3º turno, baforada atinge **todos** os heróis vivos com dano dobrado. | herda `Monstro` |
+| `DragaoAncestral` | classe | chefe: a cada 3º turno, a Baforada Flamejante atinge **todos** os heróis vivos (dano individual normal). | herda `Monstro` |
 | `Item` | **abstrata** | `nome`, `raridade`; **abstrato** `String descricao()`. | raiz da 2ª hierarquia |
 | `Raridade` | enum | `COMUM`, `RARO`, `LENDARIO` — colore a listagem do inventário. | usado por `Item` |
 | `Arma` | classe | `bonusDeDano` somado no cálculo do ataque do herói. | herda `Item`; agregada por `Heroi` |
@@ -158,7 +160,7 @@ e `dados/historico.txt`.
 | `RepositorioDeGruposEmArquivoTexto` | classe | grava/lê `dados/grupos/<nome>.txt` no formato `chave=valor` (seção 6); parser manual lança `ArquivoCorrompidoException` (linha e motivo); demais falhas de I/O viram `PersistenciaException` com causa encadeada. | implementa a interface |
 | `HistoricoDeBatalhas` | classe | anexa `data;grupo;monstro;resultado;turnos` em `dados/historico.txt` e lê para a tela. | usada pelo controlador |
 | `JogoException` | **abstrata**, checked | base de todas as exceções do jogo; permite catch genérico de segurança nas telas. | raiz da 3ª hierarquia |
-| `NomeDeHeroiInvalidoException` | exceção | nome vazio, < 3 caracteres ou grupo duplicado. | lançada por `ServicoDeGrupos` |
+| `NomeDeHeroiInvalidoException` | exceção | nome vazio, < 3 caracteres, contendo `;` ou grupo duplicado. | lançada por `ServicoDeGrupos` |
 | `ManaInsuficienteException` | exceção | Cura Arcana sem mana; o turno não é consumido. | lançada por `Mago` |
 | `InventarioCheioException` | exceção | 8 slots ocupados (loot ou troca de arma). | lançada por `Inventario` |
 | `PersistenciaException` | exceção | falha de I/O com causa encadeada. | lançada pela persistência |
@@ -245,8 +247,9 @@ TelaInicial ── Nova Aventura ──> TelaCriacaoDeGrupo ──criar──┐
      v                                                       v
 TelaDeInventario (hub) ── Descer à próxima batalha ──> TelaDeBatalha
      ^                                                       │
-     └────────────── fim da batalha (vitória) ───────────────┘
-                     derrota/vitória final → diálogo → TelaInicial
+     └── fim da batalha (vitória, fuga ou derrota-resgate) ──┘
+                     vitória final → diálogo épico → TelaInicial
+(derrota: o grupo desperta no acampamento com metade da vida — a batalha pode ser refeita)
 ```
 
 Rodada de batalha: para cada herói vivo (ordem fixa Guerreiro→Mago→Arqueiro), o jogador
