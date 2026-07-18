@@ -334,18 +334,25 @@ public class RepositorioDeGruposEmArquivoTexto implements RepositorioDeGrupos {
         }
     }
 
+    /**
+     * Lê apenas a linha {@code grupo.nome=} do arquivo, sem interpretar o
+     * restante do registro. Arquivo sem essa linha (ou com valor em branco)
+     * é pulado na listagem, sem derrubar os demais; qualquer outra corrupção
+     * NÃO esconde o grupo da lista — ela aparece ao tentar carregar, como
+     * {@link ArquivoCorrompidoException}, com o motivo exato.
+     */
     private String lerNomeDoGrupo(Path arquivo) {
         try {
             for (String linha : Files.readAllLines(arquivo, StandardCharsets.UTF_8)) {
-                String linhaTrim = linha.trim();
-                if (linhaTrim.startsWith("grupo.nome=")) {
-                    return linhaTrim.substring("grupo.nome=".length()).trim();
+                if (linha.startsWith("grupo.nome=")) {
+                    String nome = linha.substring("grupo.nome=".length()).trim();
+                    return nome.isEmpty() ? null : nome;
                 }
             }
+            return null;
         } catch (IOException e) {
             return null;
         }
-        return null;
     }
 
     // -------------------------------------------------------- helpers do parser
