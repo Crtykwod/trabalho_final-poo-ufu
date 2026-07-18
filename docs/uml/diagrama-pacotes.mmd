@@ -2,8 +2,6 @@
 %% Fluxo principal: app → gui → controlador → serviço → modelo;
 %% persistência atrás da interface RepositorioDeGrupos; excecao e util transversais.
 %% Conferido contra o código real em src/main/java/rpg e docs/arquitetura.md §2.
-%% Obs.: rpg.app (Principal) e a implementação da janela principal estão previstos
-%% no contrato (§2) e ainda não existem no código — marcados como [previsto].
 %% ---
 %% Como renderizar:
 %%   - Online: cole o conteúdo deste arquivo em https://mermaid.live
@@ -11,7 +9,7 @@
 %%             mmdc -i diagrama-pacotes.mmd -o diagrama-pacotes.svg
 flowchart TB
 
-    APP["rpg.app [previsto]<br><i>Ponto de entrada: Principal monta as dependências e abre a janela no EDT; --demo fixa a semente</i>"]
+    APP["rpg.app<br><i>Ponto de entrada: Principal monta as dependências e abre a janela no EDT; --demo fixa a semente</i>"]
 
     GUI["rpg.gui<br><i>Telas Swing em CardLayout (View): nenhuma regra de negócio em listener; exceções viram JOptionPane</i>"]
 
@@ -58,8 +56,8 @@ flowchart TB
     GUI -.->|exibe entidades e enums| MODELO
 
     %% Transversais
-    MODELO -.->|lança e rola dados| EXC
-    MODELO -.-> UTIL
+    MODELO -.->|lança| EXC
+    MODELO -.->|rola dados via Sorte| UTIL
     SERV -.->|lança| EXC
     PERS -.->|lança| EXC
     GUI -.->|trata JogoException| EXC

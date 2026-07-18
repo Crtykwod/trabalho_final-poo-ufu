@@ -127,7 +127,7 @@ as exceções próprias do jogo — e o pacote utilitário **`rpg.util`**, com a
 
 ### 2.2 Diagrama de classes do modelo
 
-> [FIGURA 1 — `docs/uml/diagrama-de-classes` — Diagrama de classes do modelo de domínio]
+> [FIGURA 1 — `docs/uml/diagrama-classes` — Diagrama de classes do modelo de domínio]
 
 O diagrama de classes apresenta as três hierarquias do projeto e suas relações:
 
@@ -149,11 +149,14 @@ discutidas em detalhe na Seção 3.6.
 
 ### 2.3 Diagrama de pacotes
 
-> [FIGURA 2 — `docs/uml/diagrama-de-pacotes` — Diagrama de pacotes das camadas do sistema]
+> [FIGURA 2 — `docs/uml/diagrama-pacotes` — Diagrama de pacotes das camadas do sistema]
 
 O diagrama de pacotes evidencia o sentido das dependências entre as camadas: a interface
-gráfica depende apenas do controlador; o controlador depende dos serviços e da
-persistência; os serviços dependem apenas do modelo; e o modelo não depende de ninguém.
+gráfica só aciona o controlador (do modelo, ela apenas exibe entidades e enums obtidos
+por ele); o controlador depende dos serviços e do histórico de batalhas; os serviços
+dependem do modelo e, para salvar e carregar, apenas da interface `RepositorioDeGrupos`;
+e o modelo não depende de nenhuma camada acima dele — somente dos pacotes transversais
+`rpg.excecao` e `rpg.util`.
 A camada de persistência é acessada por meio da interface `RepositorioDeGrupos`, de modo
 que a troca do meio de armazenamento (por exemplo, de arquivo texto para banco de dados)
 não afetaria as demais camadas.
@@ -168,7 +171,7 @@ Para leitura dos diagramas, adota-se a notação UML padrão:
 | Linha **tracejada** com triângulo vazado | **Realização (implementação de interface)** — a classe concreta se compromete com o contrato da interface. | `PocaoDeCura` ⇢ `Usavel` |
 | Linha com **losango preenchido (◆)** junto ao "todo" | **Composição** — a parte é criada pelo todo e não existe sem ele; ambos têm o mesmo ciclo de vida. | `GrupoDeHerois` ◆ `Inventario` |
 | Linha com **losango vazado (◇)** junto ao "todo" | **Agregação** — o todo apenas referencia partes que existem de forma independente dele. | `Inventario` ◇ `Item` |
-| Linha **tracejada com seta aberta** | **Dependência** — uma classe usa outra pontualmente (parâmetro, retorno ou variável local). | `ServicoDeBatalha` ⇢ `Sorte` |
+| Linha **tracejada com seta aberta** | **Dependência** — uma classe usa outra pontualmente (parâmetro, retorno ou variável local). | `ServicoDeBatalha` ⇢ `Usavel` |
 | Números nas extremidades (`1`, `0..1`, `1..3`, `0..8`) | **Multiplicidade** — quantas instâncias participam de cada lado da relação. | `Heroi 1 — 0..1 Arma` |
 | Nome de classe em *itálico* | **Classe abstrata** — não pode ser instanciada diretamente. | *Personagem*, *Item*, *JogoException* |
 
@@ -427,7 +430,7 @@ nenhum deles.
 
 O projeto define uma hierarquia própria de exceções, com raiz abstrata e *checked*:
 
-**Arquivo:** `src/main/java/rpg/excecao/JogoException.java`, linhas 10–13.
+**Arquivo:** `src/main/java/rpg/excecao/JogoException.java`, linhas 10–14.
 
 ```java
 public abstract class JogoException extends Exception {
