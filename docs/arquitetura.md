@@ -99,8 +99,8 @@ rpg
 │   │   ├── Usavel (interface), Raridade (enum)
 │   │   └── Inventario
 │   └── combate
-│       ├── Batalha, Cronica
-│       └── AcaoDeTurno (enum), EstadoBatalha (enum)
+│       ├── Batalha, Cronica, LinhaDaCronica
+│       └── AcaoDeTurno (enum), EstadoBatalha (enum), TipoDeEvento (enum)
 ├── servico                Regras de negócio (sem Swing, sem arquivos)
 │   ├── ServicoDeGrupos, ServicoDeBatalha, GeradorDeMonstros
 ├── persistencia
@@ -114,6 +114,7 @@ rpg
 ├── controlador
 │   └── ControladorDeJogo
 └── gui
+    ├── Navegador (interface), Tela (enum)
     ├── JanelaPrincipal, Tema
     ├── TelaInicial, TelaCriacaoDeGrupo, TelaDeBatalha
     ├── TelaDeInventario, TelaDeHistorico        [corte 1]
@@ -130,14 +131,14 @@ e `dados/historico.txt`.
 | Classe | Tipo | Responsabilidade | Relações |
 |---|---|---|---|
 | `Principal` | classe | `main()`: monta repositório, serviços, controlador e janela no EDT; `--demo` fixa a semente de `Sorte`. | cria e conecta as camadas |
-| `Sorte` | utilitária | `rolar(int)`, `chance(double)`, `fixarSemente(long)`. | usada por monstros e gerador |
+| `Sorte` | utilitária | `rolar(int)`, `chance(double)`, `indice(int)`, `fixarSemente(long)`. | usada por heróis e monstros; `GeradorDeMonstros` é 100% determinístico e não a usa |
 | `Personagem` | **abstrata** | `nome`, `pontosVida(Max)`, `forca`; `receberDano`, `curar`, `estaVivo`; **abstrato** `String atacar(Personagem alvo)` — aplica o dano e devolve a linha narrativa da Crônica. | raiz da 1ª hierarquia |
 | `Heroi` | **abstrata** | `nivel`, `experiencia`, `armaEquipada`; `ganharExperiencia()` com subida de nível chamando o gancho **abstrato** `aoSubirDeNivel()`; **abstrato** `String usarHabilidadeEspecial(Personagem alvo) throws JogoException`; `danoBase()` = força + bônus da arma. | herda `Personagem`; **agrega** `Arma` 0..1 |
 | `Guerreiro` | classe | recurso `vigor`; `atacar()` = golpe físico; especial **Golpe Furioso** (dano dobrado consumindo vigor; sem vigor → golpe normal + aviso). | herda `Heroi` |
 | `Mago` | classe | recurso `mana`; `atacar()` = Bola de Fogo gastando mana (sem mana → golpe fraco de cajado); especial **Cura Arcana** lança `ManaInsuficienteException`. | herda `Heroi` |
 | `Arqueiro` | classe | recurso `flechasEncantadas`; `atacar()` = disparo com chance de crítico via `Sorte`; especial **Flecha Certeira** (crítico garantido consumindo flecha encantada; sem flechas → tiro normal + aviso). | herda `Heroi` |
 | `TipoDeHeroi` | enum | `GUERREIRO`, `MAGO`, `ARQUEIRO` — elimina String mágica entre GUI, serviço e save. | usado por serviço/persistência/GUI |
-| `GrupoDeHerois` | classe | `nome`, lista de `Heroi`, `batalhasVencidas`; cria seu `Inventario` no construtor; `herolvivos()`, `estaDerrotado()`, `distribuirExperiencia()`. | **compõe** `Inventario`; **agrega** `Heroi` 1..3 |
+| `GrupoDeHerois` | classe | `nome`, lista de `Heroi`, `batalhasVencidas`; cria seu `Inventario` no construtor — o construtor valida 1..3 heróis e lança `IllegalArgumentException` (unchecked: erro de programação, não regra de jogo) se violado; `heroisVivos()`, `estaDerrotado()`, `distribuirExperiencia()`. | **compõe** `Inventario`; **agrega** `Heroi` 1..3 |
 | `Monstro` | **abstrata** | `recompensaXp`, `itemDeRecompensa` (loot entregue ao vencedor); mantém `atacar()` abstrato; `agir(List<Heroi>)` sorteia o alvo via `Sorte` e ataca (o Dragão sobrescreve). | herda `Personagem`; **agrega** `Item` |
 | `Goblin` | classe | nível 1: dano baixo com pequena variação. Implementação curta e didática. | herda `Monstro` |
 | `Golem` | classe | nível 2: dano alto, 30% de chance de errar. **[corte 2]** | herda `Monstro` |
@@ -149,15 +150,17 @@ e `dados/historico.txt`.
 | `PocaoDeCura` | classe | restaura vida limitada ao máximo. | herda `Item`, implementa `Usavel` |
 | `PocaoDeMana` | classe | restaura mana se o alvo for `Mago`; senão "sem efeito" (mensagem, não exceção). | herda `Item`, implementa `Usavel` |
 | `Inventario` | classe | 8 slots: `adicionar()` lança `InventarioCheioException`; `remover`, `listar`. | composto por `GrupoDeHerois`; **agrega** `Item` 0..8 |
-| `Batalha` | classe | estado do combate: grupo, monstro, turno, herói da vez, `EstadoBatalha`; cria sua `Cronica` no construtor. | **agrega** `GrupoDeHerois` e `Monstro`; **compõe** `Cronica` |
-| `Cronica` | classe | acumula as linhas narrativas do combate (alimenta o `PainelCronica` e o histórico). | parte da composição de `Batalha` |
+| `Batalha` | classe | estado do combate: grupo, monstro, turno, herói da vez, `EstadoBatalha`, `lootPendente` (item da recompensa ainda não guardado); cria sua `Cronica` no construtor. | **agrega** `GrupoDeHerois` e `Monstro`; **compõe** `Cronica` |
+| `Cronica` | classe | acumula as `LinhaDaCronica` narradas no combate (alimenta o `PainelCronica` e o histórico). | parte da composição de `Batalha` |
+| `LinhaDaCronica` | classe | linha imutável da `Cronica`: texto narrado + `TipoDeEvento`. | usada por `Cronica`; consumida pelo `PainelCronica` |
 | `AcaoDeTurno` | enum | `ATACAR`, `HABILIDADE`, `USAR_ITEM`, `FUGIR` — mapeia 1:1 os botões. | serviço e GUI |
 | `EstadoBatalha` | enum | `EM_ANDAMENTO`, `VITORIA`, `DERROTA`, `FUGA` — substitui flags booleanas. | `Batalha`, serviço, GUI |
-| `ServicoDeBatalha` | classe | `executarAcaoDoHeroi(batalha, acao, itemOpcional)`: aplica a ação via chamadas **polimórficas**, avança para o próximo herói vivo; fechada a rodada, executa o turno do monstro; na vitória distribui XP e loot. | propaga exceções do jogo |
-| `ServicoDeGrupos` | classe | cria o grupo (`criar(nomeGrupo, nomesDosHerois)`), valida nomes → `NomeDeHeroiInvalidoException`; regra de equipar/trocar arma; delega salvar/carregar/listar ao repositório. | depende da **interface** `RepositorioDeGrupos` |
-| `GeradorDeMonstros` | classe | `gerarParaBatalha(int batalhasVencidas)`: 0→Goblin, 1→Golem, 2+→Dragão, já com loot; loot da 1ª batalha é **determinístico** (Espada Curta). | cria `Monstro`s e itens |
-| `RepositorioDeGrupos` | interface | `salvar(grupo)`, `carregar(nome)`, `listarNomes()`, `excluir(nome)`. Justificativa didática: trocar arquivo por banco = escrever uma classe nova. | implementada em arquivo texto |
-| `RepositorioDeGruposEmArquivoTexto` | classe | grava/lê `dados/grupos/<nome>.txt` no formato `chave=valor` (seção 6); parser manual lança `ArquivoCorrompidoException` (linha e motivo); demais falhas de I/O viram `PersistenciaException` com causa encadeada. | implementa a interface |
+| `TipoDeEvento` | enum | `ATAQUE`, `HABILIDADE`, `ITEM`, `RECOMPENSA`, `SISTEMA` — categoriza cada linha da `Cronica` para a GUI colorir a narração. | usado por `LinhaDaCronica`, `PainelCronica` |
+| `ServicoDeBatalha` | classe | `executarAcaoDoHeroi(batalha, acao, itemOpcional)`: aplica a ação via chamadas **polimórficas**, avança para o próximo herói vivo; fechada a rodada, executa o turno do monstro; na vitória distribui XP e define o `lootPendente` na `Batalha`. `coletarLoot(batalha)` guarda o loot pendente no inventário do grupo (lança `InventarioCheioException` se cheio); `abandonarLoot(batalha)` o descarta sem guardar. | propaga exceções do jogo |
+| `ServicoDeGrupos` | classe | cria o grupo (`criar(nomeGrupo, nomeGuerreiro, nomeMago, nomeArqueiro)`), valida nomes e duplicata de grupo (via `repositorio.existe`) → `NomeDeHeroiInvalidoException`; regra de equipar/trocar arma; delega salvar/carregar/listar/excluir ao repositório. | depende da **interface** `RepositorioDeGrupos` |
+| `GeradorDeMonstros` | classe | `gerarParaBatalha(int batalhasVencidas)`: 0→Goblin, 1→Golem, 2+→Dragão; o loot das três batalhas é fixo e **determinístico** (Espada Curta / Cajado Rúnico / Lâmina Dracônica) — não usa `Sorte`. | cria `Monstro`s e itens |
+| `RepositorioDeGrupos` | interface | `salvar(grupo)`, `carregar(nome)`, `listarNomes()`, `existe(nome)`, `excluir(nome)`. `existe()` checa duplicata de nome (por slug) na criação do grupo. Justificativa didática: trocar arquivo por banco = escrever uma classe nova. | implementada em arquivo texto |
+| `RepositorioDeGruposEmArquivoTexto` | classe | grava/lê `dados/grupos/<nome>.txt` no formato `chave=valor` (seção 6); parser manual lança `ArquivoCorrompidoException` (linha e motivo); valida a contagem de heróis (1..3) **antes** de construir o `GrupoDeHerois`, convertendo a violação em `ArquivoCorrompidoException` em vez da `IllegalArgumentException` do construtor; demais falhas de I/O viram `PersistenciaException` com causa encadeada. | implementa a interface |
 | `HistoricoDeBatalhas` | classe | anexa `data;grupo;monstro;resultado;turnos` em `dados/historico.txt` e lê para a tela. | usada pelo controlador |
 | `JogoException` | **abstrata**, checked | base de todas as exceções do jogo; permite catch genérico de segurança nas telas. | raiz da 3ª hierarquia |
 | `NomeDeHeroiInvalidoException` | exceção | nome vazio, < 3 caracteres, contendo `;` ou grupo duplicado. | lançada por `ServicoDeGrupos` |
@@ -166,13 +169,15 @@ e `dados/historico.txt`.
 | `PersistenciaException` | exceção | falha de I/O com causa encadeada. | lançada pela persistência |
 | `ArquivoCorrompidoException` | exceção | linha inválida, campo faltante ou valor ilegível no save. | herda de `PersistenciaException` |
 | `ControladorDeJogo` | classe | fachada única GUI→serviços: sessão (grupo ativo, batalha corrente), orquestra criação, carga, batalha, itens, histórico e auto-save. Sem Swing, sem `try/catch`. | usa serviços + persistência |
-| `JanelaPrincipal` | classe | `JFrame` único 1100×720 com `CardLayout`; `mostrarTela(String)`. | compõe as telas |
+| `Navegador` | interface | contrato de navegação entre telas: `mostrarTela(Tela)`. As telas conhecem só a interface e o enum `Tela`, nunca `JanelaPrincipal`. | implementada por `JanelaPrincipal`; usada por todas as telas |
+| `Tela` | enum | `INICIAL`, `CRIACAO`, `INVENTARIO`, `BATALHA`, `HISTORICO` — um valor por card do `CardLayout`. | usado por `Navegador`/GUI |
+| `JanelaPrincipal` | classe | `JFrame` único 1100×720 com `CardLayout`; implementa `Navegador`; `mostrarTela(Tela)`. | compõe as telas |
 | `Tema` | classe | constantes visuais (paleta, fontes, dimensões) de `docs/design-visual.md`. | usada por toda a GUI |
 | `TelaInicial` | classe | menu: Nova Aventura, Continuar (`JComboBox` de grupos salvos), Histórico, Sair. | trata `PersistenciaException` |
 | `TelaCriacaoDeGrupo` | classe | nome do grupo + 3 cards de classe (um nome por herói, atributos e habilidade à vista — herança visível); trata `NomeDeHeroiInvalidoException`. | usa `TipoDeHeroi` |
 | `TelaDeBatalha` | classe | painéis de status dos 3 heróis × painel do monstro; "vez de" destacado; botões dos `AcaoDeTurno` habilitados por estado; `PainelCronica` central; trata `ManaInsuficienteException` (turno preservado) e `InventarioCheioException` (oferece descartar). | usa enums de combate |
 | `TelaDeInventario` | classe | hub entre batalhas: `JList` com raridade colorida e `descricao()` polimórfica; Equipar/Usar/Descartar/**Descer à próxima batalha**. | delega ao controlador |
-| `TelaDeHistorico` | classe | `JTable` (Data, Grupo, Monstro, Resultado, Turnos). **[corte 1 — substituível por abrir o .txt]** | via controlador |
+| `TelaDeHistorico` | classe | `JTable` (Data, Grupo, Monstro, Resultado, Rodadas). **[corte 1 — substituível por abrir o .txt]** | via controlador |
 | `PainelStatusPersonagem` | classe | painel reutilizável: nome, classe, nível, barras, arma. Reuso = composição na GUI. | usado em batalha e inventário |
 | `BarraDeRecurso` | classe | `JPanel` com `paintComponent` sobrescrito: barra chanfrada de vida/mana/recurso (camada 2 do visual). | herança na GUI |
 | `PainelCronica` | classe | `JTextPane` estilo pergaminho com `StyledDocument` (cores por tipo de evento). | assinatura visual |
@@ -184,7 +189,7 @@ e `dados/historico.txt`.
 | Critério (pts) | Elemento canônico, demonstrável ao vivo |
 |---|---|
 | **Modelagem OO (5)** | 3 eixos de herança (`Personagem`, `Item`, `JogoException`). Composição inequívoca: `GrupoDeHerois` cria seu `Inventario` no construtor; `Batalha` cria sua `Cronica`. Agregação inequívoca: `Inventario` guarda `Item`s criados fora (loot migra do monstro para o grupo); `Batalha` referencia grupo e monstro preexistentes; `Heroi` ◇ `Arma` 0..1. Frase-guia: *"quem cria e morre junto é composição; quem só referencia é agregação"*. |
-| **Polimorfismo/interfaces/abstratas (4)** | 5 abstratas; `atacar()` com **6 implementações** visíveis na Crônica (3 heróis + 3 monstros); `usarHabilidadeEspecial()` com 3; `usar()` da interface `Usavel` com 2. Duas interfaces com papéis distintos: `Usavel` (comportamento de domínio) e `RepositorioDeGrupos` (desacoplamento de camada). Trecho canônico: o laço do `ServicoDeBatalha` chama `atacar()` sem conhecer a classe concreta. |
+| **Polimorfismo/interfaces/abstratas (4)** | 5 abstratas; `atacar()` com **6 implementações** visíveis na Crônica (3 heróis + 3 monstros); `usarHabilidadeEspecial()` com 3; `usar()` da interface `Usavel` com 2. Três interfaces com papéis distintos: `Usavel` (comportamento de domínio), `RepositorioDeGrupos` (desacoplamento de persistência) e `Navegador` (desacoplamento de navegação na GUI). Trecho canônico: o laço do `ServicoDeBatalha` chama `atacar()` sem conhecer a classe concreta. |
 | **Persistência (3)** | Formato texto próprio `chave=valor` com parser manual (seção 6), atrás de interface. Prova ao vivo: fechar o app, reabrir, carregar — e **abrir o save no editor**. Auto-save elimina risco de demo. |
 | **Exceções (3)** | Hierarquia própria (`JogoException` + 5), **criadas** no modelo/serviço/persistência e **tratadas** nas telas com `JOptionPane`; cada uma com gatilho reproduzível em 5 s. Contraste didático: `InventarioCheioException` (excepcional → exceção) vs. Poção de Mana "sem efeito" (regra → mensagem). |
 | **GUI (5)** | 5 telas em `CardLayout`, identidade visual própria (`docs/design-visual.md`), componentes variados (`JList` colorida, `JTable`, `JComboBox`, barras custom, `JTextPane`), botões habilitados por estado, erro sempre em diálogo amigável — nunca stack trace. |
