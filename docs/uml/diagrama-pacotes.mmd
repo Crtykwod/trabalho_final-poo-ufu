@@ -1,0 +1,66 @@
+%% Diagrama de pacotes — A Crônica da Masmorra (camadas MVC)
+%% Fluxo principal: app → gui → controlador → serviço → modelo;
+%% persistência atrás da interface RepositorioDeGrupos; excecao e util transversais.
+%% Conferido contra o código real em src/main/java/rpg e docs/arquitetura.md §2.
+%% Obs.: rpg.app (Principal) e a implementação da janela principal estão previstos
+%% no contrato (§2) e ainda não existem no código — marcados como [previsto].
+%% ---
+%% Como renderizar:
+%%   - Online: cole o conteúdo deste arquivo em https://mermaid.live
+%%   - CLI:    npm i -g @mermaid-js/mermaid-cli
+%%             mmdc -i diagrama-pacotes.mmd -o diagrama-pacotes.svg
+flowchart TB
+
+    APP["rpg.app [previsto]<br><i>Ponto de entrada: Principal monta as dependências e abre a janela no EDT; --demo fixa a semente</i>"]
+
+    GUI["rpg.gui<br><i>Telas Swing em CardLayout (View): nenhuma regra de negócio em listener; exceções viram JOptionPane</i>"]
+
+    CTRL["rpg.controlador<br><i>ControladorDeJogo: fachada única GUI→serviços, dona da sessão (grupo ativo, batalha corrente) e do auto-save</i>"]
+
+    SERV["rpg.servico<br><i>Regras de negócio: batalha, criação de grupos e geração de monstros — sem Swing e sem I/O direto</i>"]
+
+    subgraph MODELO["rpg.modelo — entidades de domínio puras (Model)"]
+        PERSONAGEM["rpg.modelo.personagem<br><i>1ª hierarquia: Personagem, heróis, monstros e o GrupoDeHerois</i>"]
+        ITEM["rpg.modelo.item<br><i>2ª hierarquia: Item, Arma, poções, interface Usavel e o Inventario</i>"]
+        COMBATE["rpg.modelo.combate<br><i>Estado do combate: Batalha, Cronica e os enums de turno/estado/evento</i>"]
+    end
+
+    subgraph PERS["rpg.persistencia — atrás da interface"]
+        IREPO(["«interface» RepositorioDeGrupos<br><i>Contrato de salvar/carregar/listar/excluir grupos</i>"])
+        REPOTXT["RepositorioDeGruposEmArquivoTexto<br><i>Save em texto chave=valor com parser manual</i>"]
+        HIST["HistoricoDeBatalhas<br><i>Anexa data;grupo;monstro;resultado;turnos em historico.txt</i>"]
+    end
+
+    subgraph TRANSVERSAL["Pacotes transversais"]
+        EXC["rpg.excecao<br><i>3ª hierarquia: JogoException e filhas — lançadas embaixo, tratadas na GUI</i>"]
+        UTIL["rpg.util<br><i>Sorte: fonte única de aleatoriedade com semente fixável para a demo</i>"]
+    end
+
+    %% Fluxo principal entre camadas
+    APP --> GUI
+    APP -->|monta e injeta| CTRL
+    GUI --> CTRL
+    CTRL --> SERV
+    SERV --> MODELO
+
+    %% Persistência atrás da interface
+    SERV -->|usa só a interface| IREPO
+    REPOTXT -.->|implementa| IREPO
+    CTRL -->|registra histórico| HIST
+    PERS -->|salva e reconstrói o grupo| MODELO
+
+    %% Dependências internas do modelo
+    COMBATE --> PERSONAGEM
+    COMBATE --> ITEM
+    PERSONAGEM --> ITEM
+
+    %% Leitura para exibição (a GUI mostra objetos do modelo obtidos via controlador)
+    GUI -.->|exibe entidades e enums| MODELO
+
+    %% Transversais
+    MODELO -.->|lança e rola dados| EXC
+    MODELO -.-> UTIL
+    SERV -.->|lança| EXC
+    PERS -.->|lança| EXC
+    GUI -.->|trata JogoException| EXC
+    APP -.->|fixarSemente em modo demo| UTIL

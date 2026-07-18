@@ -1,0 +1,308 @@
+%% Diagrama de classes — A Crônica da Masmorra (modelo de domínio + bordas)
+%% Escopo: rpg.modelo.* e rpg.excecao completos; ServicoDeBatalha, ServicoDeGrupos,
+%% ControladorDeJogo e RepositorioDeGrupos aparecem como BORDAS (assinaturas principais).
+%% Conferido classe a classe contra o código real em src/main/java/rpg (contrato: docs/arquitetura.md §2–§4).
+%% ---
+%% Como renderizar:
+%%   - Online: cole o conteúdo deste arquivo em https://mermaid.live
+%%   - CLI:    npm i -g @mermaid-js/mermaid-cli
+%%             mmdc -i diagrama-classes.mmd -o diagrama-classes.svg
+%% ---
+%% Legenda das setas: <|-- herança · <|.. realização de interface · *-- composição
+%%                    o-- agregação · --> associação · ..> dependência
+classDiagram
+
+    namespace modelo_personagem {
+        class Personagem {
+            <<abstract>>
+            -nome: String
+            -pontosDeVida: int
+            -pontosDeVidaMax: int
+            -forca: int
+            +atacar(alvo: Personagem) String*
+            +receberDano(dano: int) void
+            +curar(quantidade: int) int
+            +estaVivo() boolean
+            #definirAtributos(vida, vidaMax, forca) void
+        }
+        class Heroi {
+            <<abstract>>
+            -nivel: int
+            -experiencia: int
+            -armaEquipada: Arma
+            +danoBase() int
+            +equipar(nova: Arma) Arma
+            +ganharExperiencia(xp: int) String
+            #aoSubirDeNivel() void*
+            +usarHabilidadeEspecial(alvo: Personagem) String*
+            +getTipo() TipoDeHeroi*
+            +getRecurso() int*
+            +getRecursoMax() int*
+            +restaurarRecurso() void*
+            +habilidadeMiraAliado() boolean
+            +reviverCom(vida: int) void
+            +restaurarEstado(nivel, xp, vida, vidaMax, forca, recurso) void
+        }
+        class Guerreiro {
+            -vigor: int
+            -vigorMax: int
+            +atacar(alvo: Personagem) String
+            +usarHabilidadeEspecial(alvo: Personagem) String
+        }
+        class Mago {
+            -mana: int
+            -manaMax: int
+            +recuperarMana(quantidade: int) int
+            +atacar(alvo: Personagem) String
+            +usarHabilidadeEspecial(alvo: Personagem) String
+            +habilidadeMiraAliado() boolean
+        }
+        class Arqueiro {
+            -flechasEncantadas: int
+            -flechasEncantadasMax: int
+            +atacar(alvo: Personagem) String
+            +usarHabilidadeEspecial(alvo: Personagem) String
+        }
+        class Monstro {
+            <<abstract>>
+            -recompensaXp: int
+            -itemDeRecompensa: Item
+            +getRecompensaXp() int
+            +getItemDeRecompensa() Item
+            +agir(heroisVivos: List~Heroi~) String
+        }
+        class Goblin {
+            +atacar(alvo: Personagem) String
+        }
+        class Golem {
+            +atacar(alvo: Personagem) String
+        }
+        class DragaoAncestral {
+            -turnos: int
+            +atacar(alvo: Personagem) String
+            +agir(heroisVivos: List~Heroi~) String
+        }
+        class GrupoDeHerois {
+            -nome: String
+            -herois: List~Heroi~
+            -inventario: Inventario
+            -batalhasVencidas: int
+            +heroisVivos() List~Heroi~
+            +estaDerrotado() boolean
+            +heroiMaisFerido() Heroi
+            +registrarVitoria() void
+            +distribuirExperiencia(xp: int) List~String~
+            +prepararParaProximaBatalha() void
+            +despertarNoAcampamento() void
+        }
+        class TipoDeHeroi {
+            <<enumeration>>
+            GUERREIRO
+            MAGO
+            ARQUEIRO
+        }
+    }
+
+    namespace modelo_item {
+        class Item {
+            <<abstract>>
+            -nome: String
+            -raridade: Raridade
+            +getNome() String
+            +getRaridade() Raridade
+            +descricao() String*
+        }
+        class Arma {
+            -bonusDeDano: int
+            +getBonusDeDano() int
+            +descricao() String
+        }
+        class PocaoDeCura {
+            -potencia: int
+            +usar(alvo: Personagem) String
+            +descricao() String
+        }
+        class PocaoDeMana {
+            -potencia: int
+            +usar(alvo: Personagem) String
+            +descricao() String
+        }
+        class Usavel {
+            <<interface>>
+            +usar(alvo: Personagem) String
+        }
+        class Raridade {
+            <<enumeration>>
+            COMUM
+            RARO
+            LENDARIO
+        }
+        class Inventario {
+            +CAPACIDADE: int = 8$
+            -itens: List~Item~
+            +adicionar(item: Item) void
+            +remover(item: Item) void
+            +listar() List~Item~
+            +estaCheio() boolean
+        }
+    }
+
+    namespace modelo_combate {
+        class Batalha {
+            -grupo: GrupoDeHerois
+            -monstro: Monstro
+            -cronica: Cronica
+            -aguardandoAcao: List~Heroi~
+            -rodada: int
+            -estado: EstadoBatalha
+            -lootPendente: Item
+            +heroiDaVez() Heroi
+            +concluirAcaoDoHeroiDaVez() void
+            +rodadaTerminou() boolean
+            +novaRodada() void
+            +definirEstado(estado: EstadoBatalha) void
+            +definirLootPendente(item: Item) void
+        }
+        class Cronica {
+            -linhas: List~LinhaDaCronica~
+            +adicionar(texto: String, tipo: TipoDeEvento) void
+            +linhas() List~LinhaDaCronica~
+        }
+        class LinhaDaCronica {
+            -texto: String
+            -tipo: TipoDeEvento
+        }
+        class AcaoDeTurno {
+            <<enumeration>>
+            ATACAR
+            HABILIDADE
+            USAR_ITEM
+            FUGIR
+        }
+        class EstadoBatalha {
+            <<enumeration>>
+            EM_ANDAMENTO
+            VITORIA
+            DERROTA
+            FUGA
+        }
+        class TipoDeEvento {
+            <<enumeration>>
+            ATAQUE
+            HABILIDADE
+            ITEM
+            RECOMPENSA
+            SISTEMA
+        }
+    }
+
+    namespace excecao {
+        class JogoException {
+            <<abstract>>
+        }
+        class NomeDeHeroiInvalidoException
+        class ManaInsuficienteException
+        class InventarioCheioException
+        class PersistenciaException
+        class ArquivoCorrompidoException
+    }
+
+    namespace bordas {
+        class ServicoDeBatalha {
+            +iniciar(grupo, monstro) Batalha
+            +executarAcaoDoHeroi(batalha, acao, itemOpcional) void
+            +coletarLoot(batalha) String
+            +abandonarLoot(batalha) void
+        }
+        class ServicoDeGrupos {
+            -repositorio: RepositorioDeGrupos
+            +criar(nomeGrupo, nomeGuerreiro, nomeMago, nomeArqueiro) GrupoDeHerois
+            +equipar(grupo, heroi, arma) void
+            +usarItem(grupo, usavel, alvo) String
+            +salvar(grupo) void
+            +carregar(nome) GrupoDeHerois
+        }
+        class ControladorDeJogo {
+            -grupoAtivo: GrupoDeHerois
+            -batalhaCorrente: Batalha
+            -historico: HistoricoDeBatalhas
+            +criarGrupo(nomeGrupo, nomeGuerreiro, nomeMago, nomeArqueiro) void
+            +iniciarProximaBatalha() Batalha
+            +executarAcao(acao, item) void
+            +coletarLoot() String
+            +venceuOJogo() boolean
+        }
+        class RepositorioDeGrupos {
+            <<interface>>
+            +salvar(grupo: GrupoDeHerois) void
+            +carregar(nome: String) GrupoDeHerois
+            +listarNomes() List~String~
+            +existe(nome: String) boolean
+            +excluir(nome: String) void
+        }
+    }
+
+    %% ---------- Herança (1ª hierarquia: personagens) ----------
+    Personagem <|-- Heroi
+    Personagem <|-- Monstro
+    Heroi <|-- Guerreiro
+    Heroi <|-- Mago
+    Heroi <|-- Arqueiro
+    Monstro <|-- Goblin
+    Monstro <|-- Golem
+    Monstro <|-- DragaoAncestral
+
+    %% ---------- Herança (2ª hierarquia: itens) + realização ----------
+    Item <|-- Arma
+    Item <|-- PocaoDeCura
+    Item <|-- PocaoDeMana
+    Usavel <|.. PocaoDeCura
+    Usavel <|.. PocaoDeMana
+
+    %% ---------- Herança (3ª hierarquia: exceções) ----------
+    JogoException <|-- NomeDeHeroiInvalidoException
+    JogoException <|-- ManaInsuficienteException
+    JogoException <|-- InventarioCheioException
+    JogoException <|-- PersistenciaException
+    PersistenciaException <|-- ArquivoCorrompidoException
+
+    %% ---------- Composição: quem cria no construtor e morre junto ----------
+    GrupoDeHerois "1" *-- "1" Inventario : cria no construtor
+    Batalha "1" *-- "1" Cronica : cria no construtor
+    Cronica "1" *-- "0..*" LinhaDaCronica
+
+    %% ---------- Agregação: quem só referencia objetos criados fora ----------
+    GrupoDeHerois "1" o-- "1..3" Heroi
+    Inventario "1" o-- "0..8" Item
+    Heroi "1" o-- "0..1" Arma : armaEquipada
+    Monstro "1" o-- "0..1" Item : itemDeRecompensa
+    Batalha "1" o-- "1" GrupoDeHerois
+    Batalha "1" o-- "1" Monstro
+
+    %% ---------- Associações com enums ----------
+    Item --> Raridade
+    Heroi --> TipoDeHeroi
+    Batalha --> EstadoBatalha
+    LinhaDaCronica --> TipoDeEvento
+
+    %% ---------- Dependências importantes ----------
+    Heroi ..> JogoException : usarHabilidadeEspecial lança
+    Mago ..> ManaInsuficienteException : Cura Arcana sem mana
+    Inventario ..> InventarioCheioException : adicionar com 8 slots cheios
+    PocaoDeMana ..> Mago : só afeta magos
+    ServicoDeBatalha ..> Batalha : orquestra
+    ServicoDeBatalha ..> Personagem : chamada polimórfica de atacar
+    ServicoDeBatalha ..> Usavel : consome itens
+    ServicoDeBatalha ..> AcaoDeTurno
+    ServicoDeGrupos --> RepositorioDeGrupos : depende da interface
+    ServicoDeGrupos ..> GrupoDeHerois : cria e valida nomes
+    ServicoDeGrupos ..> NomeDeHeroiInvalidoException : nome inválido ou duplicado
+    ControladorDeJogo --> ServicoDeGrupos
+    ControladorDeJogo --> ServicoDeBatalha
+    ControladorDeJogo --> GrupoDeHerois : sessão grupoAtivo
+    ControladorDeJogo --> Batalha : sessão batalhaCorrente
+    RepositorioDeGrupos ..> GrupoDeHerois : salva e reconstrói
+    RepositorioDeGrupos ..> PersistenciaException : lança
+
+    note for JogoException "checked: extends Exception (JDK).\nObriga as camadas superiores a tratar."
+    note for RepositorioDeGrupos "Implementada por RepositorioDeGruposEmArquivoTexto\n(rpg.persistencia, formato chave=valor)."

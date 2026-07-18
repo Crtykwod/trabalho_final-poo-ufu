@@ -21,11 +21,14 @@ Documentos de projeto: [arquitetura](docs/arquitetura.md) ·
 ./scripts/executar.sh
 ```
 
+Adicione `--demo` para fixar a semente de aleatoriedade (rolagens reprodutíveis, útil em
+apresentação): `./scripts/executar.sh --demo`. No Windows, use `scripts\executar.bat`.
+
 Ou manualmente:
 
 ```bash
-javac -d out $(find src -name "*.java")
-java -cp out rpg.Principal
+javac -encoding UTF-8 -d out $(find src -name "*.java")
+java -cp out rpg.app.Principal
 ```
 
 ## Estrutura do projeto
