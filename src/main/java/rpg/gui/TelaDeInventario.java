@@ -198,6 +198,9 @@ public class TelaDeInventario extends JPanel {
         Tema.estilizarBotao(botaoDescer);
         botaoVoltar.addActionListener(evento -> navegador.mostrarTela(Tela.INICIAL));
         botaoDescer.addActionListener(evento -> {
+            if (!controlador.temGrupoAtivo()) {
+                return;
+            }
             controlador.iniciarProximaBatalha();
             navegador.mostrarTela(Tela.BATALHA);
         });

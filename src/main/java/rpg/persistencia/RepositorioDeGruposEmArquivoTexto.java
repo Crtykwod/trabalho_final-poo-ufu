@@ -260,7 +260,8 @@ public class RepositorioDeGruposEmArquivoTexto implements RepositorioDeGrupos {
         String nomeHeroi = exigir(valores, consumidas, arquivo, prefixo + "nome");
 
         int nivel = lerInteiroExigido(valores, linhas, consumidas, arquivo, prefixo + "nivel");
-        if (nivel < 1) {
+        // teto de 100: o reload reexecuta os ganchos de nivel (nivel-1) vezes de forma sincrona
+        if (nivel < 1 || nivel > 100) {
             throw valorInvalido(arquivo, prefixo + "nivel", String.valueOf(nivel), linhas.get(prefixo + "nivel"));
         }
         int experiencia = lerInteiroNaoNegativo(valores, linhas, consumidas, arquivo, prefixo + "experiencia");
@@ -273,6 +274,10 @@ public class RepositorioDeGruposEmArquivoTexto implements RepositorioDeGrupos {
             throw valorInvalido(arquivo, prefixo + "vida", String.valueOf(vida), linhas.get(prefixo + "vida"));
         }
         int forca = lerInteiroExigido(valores, linhas, consumidas, arquivo, prefixo + "forca");
+        // forca fora de 0..999 viraria dano negativo (cura o alvo alem do maximo) e corrompe o save seguinte
+        if (forca < 0 || forca > 999) {
+            throw valorInvalido(arquivo, prefixo + "forca", String.valueOf(forca), linhas.get(prefixo + "forca"));
+        }
         int recurso = lerInteiroNaoNegativo(valores, linhas, consumidas, arquivo, prefixo + "recurso");
 
         Heroi heroi = criarHeroi(tipo, nomeHeroi);
