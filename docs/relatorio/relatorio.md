@@ -615,7 +615,9 @@ reprodutíveis.
 
 ### 5.2 Tela inicial
 
-> [SCREENSHOT: Tela Inicial — título do jogo e menu com os quatro botões]
+![Tela inicial](img/tela-inicial.png)
+
+*Figura 3 — Tela inicial: título do jogo e menu com os quatro botões.*
 
 A tela de abertura apresenta o título do jogo e quatro botões:
 
@@ -627,7 +629,9 @@ A tela de abertura apresenta o título do jogo e quatro botões:
 
 ### 5.3 Criação do grupo
 
-> [SCREENSHOT: Tela de Criação de Grupo — três cards de classe com os campos de nome]
+![Tela de criação de grupo](img/tela-criacao.png)
+
+*Figura 4 — Tela de criação de grupo: três cards de classe com os campos de nome.*
 
 Nesta tela o jogador define o **nome do grupo** e o nome de cada um dos três heróis. Os
 três cartões — Guerreiro, Mago e Arqueiro — mostram lado a lado os atributos e a
@@ -643,7 +647,9 @@ Criado o grupo, ele é salvo automaticamente e o jogo segue para o inventário.
 
 ### 5.4 Inventário (base entre batalhas)
 
-> [SCREENSHOT: Tela de Inventário — status dos heróis, lista de itens e botões de ação]
+![Tela de inventário](img/tela-inventario.png)
+
+*Figura 5 — Tela de inventário: status dos heróis, lista de itens e botões de ação.*
 
 O inventário é a base do grupo entre as batalhas. À esquerda, a lista dos itens
 compartilhados (até **8 espaços**), com a raridade indicada por cor; à direita, a
@@ -660,7 +666,9 @@ nível, vida, recurso da classe e arma equipada.
 
 ### 5.5 Batalha
 
-> [SCREENSHOT: Tela de Batalha — heróis à esquerda, monstro à direita, Crônica ao centro e barra de ações]
+![Tela de batalha](img/tela-batalha.png)
+
+*Figura 6 — Tela de batalha: heróis à esquerda, monstro à direita, Crônica ao centro e barra de ações.*
 
 A batalha é disputada por rodadas. O painel central é a **Crônica**, que narra cada
 acontecimento. A faixa "VEZ DE" indica qual herói age no momento; para cada herói vivo,
@@ -687,7 +695,9 @@ jogo, com o diálogo de vitória final.
 
 ### 5.6 Histórico de batalhas
 
-> [SCREENSHOT: Tela de Histórico — tabela com data, grupo, monstro, resultado e turnos]
+![Tela de histórico](img/tela-historico.png)
+
+*Figura 7 — Tela de histórico: tabela com data, grupo, monstro, resultado e turnos.*
 
 A tela lista todas as batalhas já disputadas por qualquer grupo, em uma tabela com as
 colunas Data, Grupo, Monstro, Resultado e Turnos. O botão **Voltar** retorna à tela
