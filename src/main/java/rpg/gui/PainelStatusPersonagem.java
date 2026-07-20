@@ -57,10 +57,23 @@ public class PainelStatusPersonagem extends JPanel {
         add(barraDeVida);
         add(linhaDeRecurso);
         add(rotuloArma);
-        // Cola vertical: com as barras de altura travada, qualquer espaço
-        // sobrando na célula (o caso do monstro, mais alta que a de um
-        // herói) vai para cá — conteúdo fica alinhado ao topo.
+        // Cola vertical: em layouts que ainda forçam uma célula mais alta
+        // que o conteúdo (ex.: GridLayout em TelaDeInventario), o espaço
+        // sobrando vai para cá — conteúdo fica alinhado ao topo.
         add(Box.createVerticalGlue());
+    }
+
+    /**
+     * Mesma lógica do teto de altura de {@link BarraDeRecurso}: sem isso,
+     * este painel (um {@code JPanel} sem UI própria) herda altura máxima
+     * efetivamente ilimitada. Dentro das colunas de heróis/inimigos da
+     * batalha (BoxLayout vertical com cola "space-around" entre os
+     * painéis), isso faria o painel — e não a cola ao redor dele — absorver
+     * o espaço sobrando. A largura continua livre para preencher a coluna.
+     */
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
     /**

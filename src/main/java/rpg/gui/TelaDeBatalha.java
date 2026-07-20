@@ -1,14 +1,14 @@
 package rpg.gui;
 
 import java.awt.BorderLayout;
-import java.awt.GridBagConstraints;
-import java.awt.GridBagLayout;
+import java.awt.Dimension;
 import java.awt.GridLayout;
-import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
+import javax.swing.Box;
+import javax.swing.BoxLayout;
 import javax.swing.JButton;
 import javax.swing.JLabel;
 import javax.swing.JPanel;
@@ -26,10 +26,13 @@ import rpg.modelo.item.Usavel;
 import rpg.modelo.personagem.Heroi;
 
 /**
- * Tela principal do jogo: os três heróis contra o monstro da rodada, a
- * Crônica narrando cada ação e os quatro botões de turno. Cada chamada ao
- * controlador que declara {@code throws} é envolvida em try/catch com
- * diálogo — nenhuma regra de combate mora aqui.
+ * Tela principal do jogo: dois flancos "space-around" ladeando a Crônica —
+ * a coluna de heróis à esquerda, o {@link PainelDeInimigos} (slot de
+ * interação) à direita — com a faixa "vez de" no topo e os botões de turno
+ * no rodapé. A Crônica é o elemento assinatura da tela e domina o centro,
+ * de longe a maior área. Cada chamada ao controlador que declara
+ * {@code throws} é envolvida em try/catch com diálogo — nenhuma regra de
+ * combate mora aqui.
  */
 public class TelaDeBatalha extends JPanel {
 
@@ -38,7 +41,7 @@ public class TelaDeBatalha extends JPanel {
 
     private final List<PainelStatusPersonagem> paineisDeHerois = List.of(
             new PainelStatusPersonagem(), new PainelStatusPersonagem(), new PainelStatusPersonagem());
-    private final PainelStatusPersonagem painelDoMonstro = new PainelStatusPersonagem();
+    private final PainelDeInimigos painelDeInimigos = new PainelDeInimigos();
     private final PainelCronica painelCronica = new PainelCronica();
     private final JLabel rotuloVezDe = new JLabel();
     private final JButton botaoAtacar = new JButton("Atacar");
@@ -53,16 +56,18 @@ public class TelaDeBatalha extends JPanel {
         this.controlador = controlador;
         this.navegador = navegador;
 
-        // Gaps e borda ligeiramente mais enxutos que os demais telas: com as
-        // fontes maiores (Tema), os cinco status de personagem no topo já
-        // ocupam mais altura — sem este ajuste, a Crônica (o elemento
-        // assinatura do jogo) fica espremida contra o rodapé de botões.
         setLayout(new BorderLayout(16, 10));
         setBackground(Tema.BREU);
         setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
 
-        add(construirTopo(), BorderLayout.NORTH);
+        rotuloVezDe.setFont(Tema.SUBTITULO);
+        rotuloVezDe.setForeground(Tema.TOCHA);
+        rotuloVezDe.setHorizontalAlignment(SwingConstants.CENTER);
+
+        add(rotuloVezDe, BorderLayout.NORTH);
+        add(construirColunaDeHerois(), BorderLayout.WEST);
         add(painelCronica, BorderLayout.CENTER);
+        add(painelDeInimigos, BorderLayout.EAST);
         add(construirRodape(), BorderLayout.SOUTH);
     }
 
@@ -93,7 +98,7 @@ public class TelaDeBatalha extends JPanel {
                 painel.setVisible(false);
             }
         }
-        painelDoMonstro.atualizar(batalha.getMonstro());
+        painelDeInimigos.exibir(List.of(batalha.getMonstro()));
         painelCronica.exibir(batalha.getCronica());
 
         Heroi heroiDaVez = batalha.getEstado() == EstadoBatalha.EM_ANDAMENTO ? batalha.heroiDaVez() : null;
@@ -112,51 +117,25 @@ public class TelaDeBatalha extends JPanel {
     }
 
     /**
-     * Os três heróis lado a lado (horizontal, não mais empilhados) ocupando
-     * ~2/3 da largura à esquerda; o monstro nos outros ~1/3, à direita. Um
-     * empilhamento vertical dos três triplicava a altura do topo e espremia
-     * a Crônica contra o rodapé — ela é o elemento assinatura da tela e
-     * precisa da maior fatia de altura disponível.
+     * Os três heróis empilhados verticalmente numa coluna de largura fixa
+     * (simétrica à largura de {@link PainelDeInimigos}, no flanco oposto),
+     * com espaço igual acima, entre e abaixo de cada painel — o equivalente
+     * do {@code space-around} do CSS: cada herói "respira" o mesmo tanto de
+     * espaço, e a Crônica no centro fica com a maior fatia de altura e
+     * largura disponível, como convém ao elemento assinatura da tela.
      */
-    private JPanel construirTopo() {
-        JPanel topo = new JPanel(new BorderLayout(0, 8));
-        topo.setOpaque(false);
+    private JPanel construirColunaDeHerois() {
+        JPanel coluna = new JPanel();
+        coluna.setLayout(new BoxLayout(coluna, BoxLayout.Y_AXIS));
+        coluna.setOpaque(false);
+        coluna.setPreferredSize(new Dimension(PainelDeInimigos.LARGURA_PREFERIDA, 0));
 
-        JPanel linhaDeHerois = new JPanel(new GridLayout(1, paineisDeHerois.size(), 10, 0));
-        linhaDeHerois.setOpaque(false);
+        coluna.add(Box.createVerticalGlue());
         for (PainelStatusPersonagem painel : paineisDeHerois) {
-            linhaDeHerois.add(painel);
+            coluna.add(painel);
+            coluna.add(Box.createVerticalGlue());
         }
-
-        // GridBagLayout em vez de GridLayout: a proporção é 2:1 (heróis :
-        // monstro), não a divisão 50/50 que um GridLayout de 2 colunas daria.
-        JPanel linha = new JPanel(new GridBagLayout());
-        linha.setOpaque(false);
-
-        GridBagConstraints restricaoHerois = new GridBagConstraints();
-        restricaoHerois.gridx = 0;
-        restricaoHerois.gridy = 0;
-        restricaoHerois.weightx = 2;
-        restricaoHerois.weighty = 1;
-        restricaoHerois.fill = GridBagConstraints.BOTH;
-        linha.add(linhaDeHerois, restricaoHerois);
-
-        GridBagConstraints restricaoMonstro = new GridBagConstraints();
-        restricaoMonstro.gridx = 1;
-        restricaoMonstro.gridy = 0;
-        restricaoMonstro.weightx = 1;
-        restricaoMonstro.weighty = 1;
-        restricaoMonstro.fill = GridBagConstraints.BOTH;
-        restricaoMonstro.insets = new Insets(0, 16, 0, 0);
-        linha.add(painelDoMonstro, restricaoMonstro);
-
-        rotuloVezDe.setFont(Tema.SUBTITULO);
-        rotuloVezDe.setForeground(Tema.TOCHA);
-        rotuloVezDe.setHorizontalAlignment(SwingConstants.CENTER);
-
-        topo.add(linha, BorderLayout.NORTH);
-        topo.add(rotuloVezDe, BorderLayout.SOUTH);
-        return topo;
+        return coluna;
     }
 
     private JPanel construirRodape() {

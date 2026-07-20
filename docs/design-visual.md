@@ -98,20 +98,34 @@ MenuPrincipal ─→ CriacaoDePersonagem ─→ Batalha ⇄ Inventario
 ```
 
 ### 3. Batalha (tela principal)
+
+Três colunas (`BorderLayout`: NORTH/WEST/CENTER/EAST/SOUTH), como dois flancos
+"space-around" ladeando a Crônica: heróis à esquerda e o slot de inimigos à direita têm
+largura fixa (~300px) e distribuem seus painéis com espaço igual acima, entre e abaixo de
+cada um; a Crônica no centro herda toda a largura e altura que sobra — de longe a maior
+área da tela, como convém ao elemento assinatura.
+
 ```
 ┌──────────────────────────────────────────────┐
-│ ⚔ ALDRIC  nv 3          GOBLIN CHEFE  nv 4   │  ← herói à esq., monstro à dir.
-│ HP ▐████████░░▌ 34/40   HP ▐██████████▌ 55   │  ← barras pintadas à mão
-│ MP ▐███░░░░░░░▌  6/20                        │
-│ ┌──────────────────────────────────────────┐ │
-│ │ A CRÔNICA                       (chumbo) │ │  ← ASSINATURA: pedra-chumbo gravada
-│ │ Aldric desfere um golpe de espada —      │ │    no escuro; narração Serif itálico,
-│ │ 12 de dano!  O goblin cambaleia…         │ │    texto pergaminho, cores de evento
-│ │ O Goblin Chefe contra-ataca — 7 de dano. │ │    recalibradas para o fundo escuro
-│ └──────────────────────────────────────────┘ │
-│ [ Atacar ] [ Habilidade ] [ Item ] [ Fugir ] │  ← barra de ações fixa, 4 botões
+│             VEZ DE: ALDRIC (Guerreiro)        │  ← faixa "vez de" no topo
+│ ┌────────┐ ┌─────────────────────┐ ┌────────┐ │
+│ │⚔ Aldric│ │                     │ │ Goblin │ │  ← heróis (esq.) e slot
+│ │HP▐███░▌│ │      A CRÔNICA      │ │ Chefe  │ │    de inimigos (dir.):
+│ │        │ │       (chumbo)      │ │HP▐███▌│ │    ~300px cada, cola
+│ │🜂 Merlin│ │                     │ │        │ │    vertical acima/
+│ │HP▐██░░▌│ │ Aldric desfere um   │ │        │ │    entre/abaixo dos
+│ │        │ │ golpe — 12 de dano! │ │        │ │    painéis; a Crônica
+│ │➶ Sylvan│ │ O goblin cambaleia… │ │        │ │    no centro domina
+│ │HP▐████▌│ │                     │ │        │ │    largura e altura
+│ └────────┘ └─────────────────────┘ └────────┘ │
+│ [ Atacar ] [ Habilidade ] [ Item ] [ Fugir ]  │  ← barra de ações fixa, 4 botões
 └──────────────────────────────────────────────┘
 ```
+
+O slot de inimigos (`PainelDeInimigos`) é o "slot de interação" da tela: hoje mostra o
+único monstro da rodada centralizado verticalmente, mas o desenho já comporta N inimigos —
+hordas de níveis futuros da masmorra dividiriam o mesmo espaço em partes iguais — e o slot
+pode, no futuro, hospedar outros tipos de painel além de status de inimigo.
 
 ### 4. Inventário
 ```
