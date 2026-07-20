@@ -641,8 +641,6 @@ habilidade especial de cada classe, permitindo compará-las.
   grupo já existente geram um aviso em diálogo, e nada é criado até a correção.
 - **Voltar** — retorna à tela inicial sem criar nada.
 
-> [SCREENSHOT: diálogo de nome inválido na criação do grupo]
-
 Criado o grupo, ele é salvo automaticamente e o jogo segue para o inventário.
 
 ### 5.4 Inventário (base entre batalhas)
@@ -685,13 +683,9 @@ Fechada a rodada dos heróis, o monstro age. Na vitória, o grupo recebe experi�
 item deixado pelo monstro; se o inventário estiver cheio, o jogo oferece descartar um
 item para abrir espaço ou abandonar a recompensa.
 
-> [SCREENSHOT: diálogo de inventário cheio ao coletar a recompensa]
-
 Em caso de derrota, o grupo é resgatado e desperta no acampamento com metade da vida —
 a batalha pode ser tentada novamente. A vitória contra o **Dragão Ancestral** conclui o
 jogo, com o diálogo de vitória final.
-
-> [SCREENSHOT: diálogo de vitória final contra o Dragão Ancestral]
 
 ### 5.6 Histórico de batalhas
 
