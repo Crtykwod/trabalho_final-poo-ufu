@@ -2,9 +2,9 @@
 
 Conceito: o jogo é apresentado como uma **crônica de aventura escrita por um escriba à luz
 de tochas**. A interface é uma masmorra escura e quente (marrom-negro, não preto puro), e o
-elemento assinatura é a **Crônica** — uma faixa de pergaminho claro que atravessa a tela de
-batalha, onde cada turno é narrado em texto corrido. É nela que o polimorfismo aparece ao
-vivo na demonstração: cada classe de herói narra seu ataque de um jeito diferente.
+elemento assinatura é a **Crônica** — uma laje de pedra cinza-chumbo gravada que atravessa a
+tela de batalha, onde cada turno é narrado em texto claro corrido. É nela que o polimorfismo
+aparece ao vivo na demonstração: cada classe de herói narra seu ataque de um jeito diferente.
 
 A tela precisa ser legível do fundo de uma sala de aula, num projetor: contraste alto,
 tipos grandes, uma única área de atenção por momento.
@@ -15,15 +15,16 @@ tipos grandes, uma única área de atenção por momento.
 |---|---|---|
 | `breu` | `#191310` | fundo geral (marrom-negro quente) |
 | `pedra` | `#2B2119` | painéis e superfícies elevadas |
+| `chumbo` | `#3F4145` | fundo da Crônica ("pedra"): cinza mais frio que `pedra`, gravado com texto claro |
 | `tocha` | `#D98E32` | acento primário: botões de ação, foco, títulos |
-| `pergaminho` | `#EADFC4` | fundo da Crônica; texto principal sobre escuro |
+| `pergaminho` | `#EADFC4` | texto principal sobre fundo escuro (não é mais fundo da Crônica) |
 | `tinta` | `#33241B` | texto sobre pergaminho |
 | `sangue` | `#A63D33` | HP, dano — e cor de classe do Guerreiro |
 | `arcano` | `#4C6FA5` | MP, magia — e cor de classe do Mago |
 | `mata` | `#667B44` | cura/XP — e cor de classe do Arqueiro |
 
-Regras: nada de gradientes; nada de cinza-Swing default (todo painel recebe `breu` ou
-`pedra`); a cor de classe aparece no card de criação, na moldura do retrato e no nome do
+Regras: nada de gradientes; nada de cinza-Swing default (todo painel recebe `breu`, `pedra`
+ou `chumbo`); a cor de classe aparece no card de criação, na moldura do retrato e no nome do
 herói — nunca em áreas grandes.
 
 ## Tipografia (somente fontes lógicas do Java — sem arquivos externos)
@@ -35,8 +36,8 @@ herói — nunca em áreas grandes.
 | Crônica | `Serif` itálico | narração dos turnos |
 | Números | `Monospaced` bold | dano, HP/MP, atributos — sempre monoespaçado, para alinhar e "pesar" |
 
-Escala: título de tela 36 pt · nome de personagem 22 pt · corpo 15 pt · crônica 16 pt ·
-números de barra 14 pt.
+Escala: título de tela 42 pt · nome de personagem 26 pt · corpo 18 pt · crônica 19 pt ·
+números de barra 17 pt.
 
 ## Componentes com pintura própria
 
@@ -47,6 +48,11 @@ números de barra 14 pt.
   (fundo `tocha`, texto `breu`). Foco de teclado: borda dupla — acessível e visível no projetor.
 - **Retrato**: sem sprites — um sigilo por classe (⚔ 🜂 ➶ desenhados como formas simples)
   dentro de moldura na cor da classe.
+- **Diálogos** (`rpg.gui.Dialogos`): substituem todo `JOptionPane` do look-and-feel padrão.
+  `JDialog` modal com fundo `pedra`, borda 2px `tocha` (`sangue` nos de erro), título em
+  `SUBTITULO` `tocha`, mensagem em `CORPO` `pergaminho` com quebra de linha automática;
+  centralizados sobre a janela-pai, ESC cancela/fecha, Enter aciona o botão padrão, sem
+  ícones do L&F.
 
 ## Movimento (contido)
 
@@ -66,7 +72,7 @@ MenuPrincipal ─→ CriacaoDePersonagem ─→ Batalha ⇄ Inventario
 ```
 ┌──────────────────────────────────────────────┐
 │                                              │
-│            A CRÔNICA DA MASMORRA             │  ← Serif 36, tocha, tracking largo
+│            A CRÔNICA DA MASMORRA             │  ← Serif 42, tocha, tracking largo
 │         um RPG por turnos em Java            │  ← SansSerif 14, pergaminho 60%
 │                                              │
 │              [ Nova aventura ]               │  ← botões 320×52, empilhados,
@@ -98,10 +104,10 @@ MenuPrincipal ─→ CriacaoDePersonagem ─→ Batalha ⇄ Inventario
 │ HP ▐████████░░▌ 34/40   HP ▐██████████▌ 55   │  ← barras pintadas à mão
 │ MP ▐███░░░░░░░▌  6/20                        │
 │ ┌──────────────────────────────────────────┐ │
-│ │ A CRÔNICA                    (pergaminho)│ │  ← ASSINATURA: faixa clara no
-│ │ Aldric desfere um golpe de espada —      │ │    escuro; narração Serif itálico,
-│ │ 12 de dano!  O goblin cambaleia…         │ │    dano em `sangue`, magia em
-│ │ O Goblin Chefe contra-ataca — 7 de dano. │ │    `arcano`, cura em `mata`
+│ │ A CRÔNICA                       (chumbo) │ │  ← ASSINATURA: pedra-chumbo gravada
+│ │ Aldric desfere um golpe de espada —      │ │    no escuro; narração Serif itálico,
+│ │ 12 de dano!  O goblin cambaleia…         │ │    texto pergaminho, cores de evento
+│ │ O Goblin Chefe contra-ataca — 7 de dano. │ │    recalibradas para o fundo escuro
 │ └──────────────────────────────────────────┘ │
 │ [ Atacar ] [ Habilidade ] [ Item ] [ Fugir ] │  ← barra de ações fixa, 4 botões
 └──────────────────────────────────────────────┘
@@ -123,6 +129,7 @@ MenuPrincipal ─→ CriacaoDePersonagem ─→ Batalha ⇄ Inventario
 
 ## O risco assumido
 
-Inverter o contraste no coração da tela: uma UI escura com uma faixa de pergaminho clara
-no centro. Se a Crônica funcionar, ela é o que a banca vai lembrar; todo o resto fica
-quieto e disciplinado para não competir com ela.
+Fazer da Crônica uma pedra distinta no coração da tela: cinza-chumbo, mais fria que o
+marrom-negro ao redor, com o contraste sustentado pelo texto pergaminho gravado nela — não
+mais uma faixa clara invertendo o fundo. Se a Crônica funcionar, ela é o que a banca vai
+lembrar; todo o resto fica quieto e disciplinado para não competir com ela.

@@ -6,7 +6,6 @@ import java.util.List;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTable;
@@ -83,7 +82,7 @@ public class TelaDeHistorico extends JPanel {
                 modeloDaTabela.addRow(linha.split(";", COLUNAS.length));
             }
         } catch (PersistenciaException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 }

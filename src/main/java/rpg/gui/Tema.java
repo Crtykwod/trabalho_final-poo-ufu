@@ -29,9 +29,11 @@ public final class Tema {
     public static final Color BREU = new Color(0x191310);
     /** Painéis e superfícies elevadas. */
     public static final Color PEDRA = new Color(0x2B2119);
+    /** Fundo da Crônica: cinza-chumbo simulando pedra gravada, mais frio que {@link #PEDRA}. */
+    public static final Color CHUMBO = new Color(0x3F4145);
     /** Acento primário: botões de ação, foco, títulos. */
     public static final Color TOCHA = new Color(0xD98E32);
-    /** Fundo da Crônica; também usado como texto principal sobre fundo escuro. */
+    /** Texto principal sobre fundo escuro — não é mais o fundo da Crônica (ver {@link #CHUMBO}). */
     public static final Color PERGAMINHO = new Color(0xEADFC4);
     /** Texto sobre o pergaminho. */
     public static final Color TINTA = new Color(0x33241B);
@@ -45,19 +47,19 @@ public final class Tema {
     private static final Color COR_RARO = new Color(0x7C9CC9);
 
     /** Títulos de tela em caixa-alta com tracking largo; nomes de personagens. */
-    public static final Font TITULO = new Font(Font.SERIF, Font.BOLD, 36);
+    public static final Font TITULO = new Font(Font.SERIF, Font.BOLD, 42);
     /** Subtítulos e nomes de personagem em destaque. */
-    public static final Font SUBTITULO = new Font(Font.SERIF, Font.BOLD, 22);
+    public static final Font SUBTITULO = new Font(Font.SERIF, Font.BOLD, 26);
     /** Botões, rótulos, formulários. */
-    public static final Font CORPO = new Font(Font.SANS_SERIF, Font.PLAIN, 15);
+    public static final Font CORPO = new Font(Font.SANS_SERIF, Font.PLAIN, 18);
     /** Narração dos turnos na Crônica. */
-    public static final Font CRONICA = new Font(Font.SERIF, Font.ITALIC, 16);
+    public static final Font CRONICA = new Font(Font.SERIF, Font.ITALIC, 19);
     /** Dano, HP/MP, atributos — sempre monoespaçado, para alinhar e "pesar". */
-    public static final Font NUMEROS = new Font(Font.MONOSPACED, Font.BOLD, 14);
+    public static final Font NUMEROS = new Font(Font.MONOSPACED, Font.BOLD, 17);
 
     private static final Border BORDA_NORMAL = BorderFactory.createCompoundBorder(
             BorderFactory.createLineBorder(TOCHA, 1),
-            BorderFactory.createEmptyBorder(8, 20, 8, 20));
+            BorderFactory.createEmptyBorder(6, 20, 6, 20));
 
     /** Borda dupla: acessível e visível do fundo de uma sala de aula. */
     private static final Border BORDA_FOCO = BorderFactory.createCompoundBorder(
@@ -66,7 +68,7 @@ public final class Tema {
                     BorderFactory.createLineBorder(PEDRA, 2)),
             BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(TOCHA, 1),
-                    BorderFactory.createEmptyBorder(6, 18, 6, 18)));
+                    BorderFactory.createEmptyBorder(4, 18, 4, 18)));
 
     private Tema() {
     }

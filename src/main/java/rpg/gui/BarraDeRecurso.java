@@ -21,7 +21,8 @@ import javax.swing.JPanel;
  */
 public class BarraDeRecurso extends JPanel {
 
-    private static final int ALTURA_PREFERIDA = 22;
+    /** Altura fixa da barra — visível também para {@link PainelStatusPersonagem}. */
+    static final int ALTURA_PREFERIDA = 26;
     private static final int CHANFRO = 6;
 
     private final Color corDePreenchimento;
@@ -39,6 +40,19 @@ public class BarraDeRecurso extends JPanel {
         this.atual = atual;
         this.max = Math.max(1, max);
         repaint();
+    }
+
+    /**
+     * Sem esta sobrescrita, {@link JPanel#getMaximumSize()} devolve um valor
+     * efetivamente ilimitado quando nenhuma UI define preferredSize — dentro
+     * de um {@code BoxLayout} vertical, isso faz a barra herdar todo o
+     * espaço sobrando e virar um bloco enorme (caso do monstro, cujo painel
+     * de status recebe uma célula de grade bem mais alta que a de um herói).
+     * A largura continua livre para esticar; só a altura fica travada.
+     */
+    @Override
+    public Dimension getMaximumSize() {
+        return new Dimension(Integer.MAX_VALUE, getPreferredSize().height);
     }
 
     @Override

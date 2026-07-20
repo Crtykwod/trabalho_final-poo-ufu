@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.FlowLayout;
+import java.awt.FontMetrics;
 import java.awt.GridLayout;
 import java.util.List;
 
@@ -12,10 +13,8 @@ import javax.swing.BoxLayout;
 import javax.swing.DefaultListCellRenderer;
 import javax.swing.DefaultListModel;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
 import javax.swing.JList;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
 import javax.swing.JTextArea;
@@ -138,6 +137,10 @@ public class TelaDeInventario extends JPanel {
 
         JScrollPane rolagem = new JScrollPane(lista);
         rolagem.setBorder(BorderFactory.createLineBorder(Tema.TOCHA, 1));
+        // Com as fontes maiores, descrições longas nunca devem forçar rolagem
+        // horizontal — o renderer trunca com reticências; a descrição
+        // completa segue sempre visível no painel de detalhe à direita.
+        rolagem.setHorizontalScrollBarPolicy(JScrollPane.HORIZONTAL_SCROLLBAR_NEVER);
 
         painel.add(rolagem, BorderLayout.CENTER);
         return painel;
@@ -253,7 +256,7 @@ public class TelaDeInventario extends JPanel {
             controlador.equiparArma(escolhido, arma);
             atualizar();
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro ao equipar", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 
@@ -269,9 +272,9 @@ public class TelaDeInventario extends JPanel {
         try {
             String narrativa = controlador.usarItemForaDeBatalha(usavel, alvo);
             atualizar();
-            JOptionPane.showMessageDialog(this, narrativa, "Item usado", JOptionPane.INFORMATION_MESSAGE);
+            Dialogos.mensagem(this, "Item usado", narrativa);
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro ao usar item", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 
@@ -280,28 +283,23 @@ public class TelaDeInventario extends JPanel {
         if (selecionado == null) {
             return;
         }
-        int confirmacao = JOptionPane.showConfirmDialog(this,
-                "Descartar " + selecionado.getNome() + "? Essa ação não pode ser desfeita.",
-                "Confirmar descarte", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirmacao != JOptionPane.YES_OPTION) {
+        boolean confirmado = Dialogos.confirmar(this, "Confirmar descarte",
+                "Descartar " + selecionado.getNome() + "? Essa ação não pode ser desfeita.");
+        if (!confirmado) {
             return;
         }
         try {
             controlador.descartarItem(selecionado);
             atualizar();
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro ao descartar", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 
-    /** Diálogo com um combo dos heróis do grupo; {@code null} se o jogador cancelar. */
+    /** Diálogo com os heróis do grupo; {@code null} se o jogador cancelar. */
     private Heroi escolherHeroi(String titulo) {
         List<Heroi> herois = controlador.getGrupoAtivo().getHerois();
-        JComboBox<Heroi> combo = new JComboBox<>(herois.toArray(new Heroi[0]));
-        combo.setRenderer(new RenderizadorDeHeroi());
-        int opcao = JOptionPane.showConfirmDialog(this, combo, titulo,
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        return opcao == JOptionPane.OK_OPTION ? (Heroi) combo.getSelectedItem() : null;
+        return Dialogos.escolher(this, titulo, "Escolha o herói:", herois);
     }
 
     private static String paraHexadecimal(Color cor) {
@@ -312,8 +310,31 @@ public class TelaDeInventario extends JPanel {
         return texto.replace("&", "&amp;").replace("<", "&lt;").replace(">", "&gt;");
     }
 
+    /**
+     * Trunca {@code texto} com reticências ("…") até caber em
+     * {@code larguraDisponivel}; devolve o texto original se já couber ou se
+     * a largura ainda não for conhecida (primeira pintura, lista sem bounds).
+     * A descrição completa nunca some — continua no painel de detalhe.
+     */
+    private static String truncarComReticencias(FontMetrics metricas, String texto, int larguraDisponivel) {
+        if (larguraDisponivel <= 0 || metricas.stringWidth(texto) <= larguraDisponivel) {
+            return texto;
+        }
+        String reticencias = "…";
+        int larguraReticencias = metricas.stringWidth(reticencias);
+        int fim = texto.length();
+        while (fim > 0 && metricas.stringWidth(texto.substring(0, fim)) + larguraReticencias > larguraDisponivel) {
+            fim--;
+        }
+        return texto.substring(0, fim) + reticencias;
+    }
+
     /** Colore o nome pela raridade e a descrição em PERGAMINHO; seleção inverte para TOCHA/BREU. */
     private static final class RenderizadorDeItem extends DefaultListCellRenderer {
+
+        /** Margem para as insets do renderer e uma folga de segurança contra o corte na borda. */
+        private static final int FOLGA_HORIZONTAL = 16;
+
         @Override
         public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
                 boolean selecionado, boolean temFoco) {
@@ -322,31 +343,24 @@ public class TelaDeInventario extends JPanel {
             Item item = (Item) valor;
             rotulo.setFont(Tema.CORPO);
             rotulo.setOpaque(true);
+
+            FontMetrics metricas = rotulo.getFontMetrics(Tema.CORPO);
+            int larguraDisponivel = lista.getWidth() - FOLGA_HORIZONTAL;
+            String prefixo = item.getNome() + " — ";
+            int larguraParaDescricao = larguraDisponivel - metricas.stringWidth(prefixo);
+            String descricao = truncarComReticencias(metricas, item.descricao(), larguraParaDescricao);
+
             if (selecionado) {
                 rotulo.setBackground(Tema.TOCHA);
                 rotulo.setForeground(Tema.BREU);
-                rotulo.setText(item.getNome() + " — " + item.descricao());
+                rotulo.setText(item.getNome() + " — " + descricao);
             } else {
                 rotulo.setBackground(Tema.PEDRA);
                 rotulo.setForeground(Tema.PERGAMINHO);
                 rotulo.setText("<html><span style='color:" + paraHexadecimal(Tema.corDaRaridade(item.getRaridade()))
                         + "'>" + escapar(item.getNome()) + "</span> — <span style='color:"
-                        + paraHexadecimal(Tema.PERGAMINHO) + "'>" + escapar(item.descricao())
+                        + paraHexadecimal(Tema.PERGAMINHO) + "'>" + escapar(descricao)
                         + "</span></html>");
-            }
-            return rotulo;
-        }
-    }
-
-    /** Mostra nome e classe do herói no combo dos diálogos de Equipar/Usar. */
-    private static final class RenderizadorDeHeroi extends DefaultListCellRenderer {
-        @Override
-        public Component getListCellRendererComponent(JList<?> lista, Object valor, int indice,
-                boolean selecionado, boolean temFoco) {
-            JLabel rotulo = (JLabel) super.getListCellRendererComponent(
-                    lista, valor, indice, selecionado, temFoco);
-            if (valor instanceof Heroi heroi) {
-                rotulo.setText(heroi.getNome() + " — " + heroi.getTipo().getRotulo());
             }
             return rotulo;
         }

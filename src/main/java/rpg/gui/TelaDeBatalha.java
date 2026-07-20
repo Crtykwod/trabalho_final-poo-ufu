@@ -1,15 +1,16 @@
 package rpg.gui;
 
 import java.awt.BorderLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
 import java.awt.GridLayout;
+import java.awt.Insets;
 import java.util.ArrayList;
 import java.util.List;
 
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.SwingConstants;
 
@@ -52,9 +53,13 @@ public class TelaDeBatalha extends JPanel {
         this.controlador = controlador;
         this.navegador = navegador;
 
-        setLayout(new BorderLayout(16, 16));
+        // Gaps e borda ligeiramente mais enxutos que os demais telas: com as
+        // fontes maiores (Tema), os cinco status de personagem no topo já
+        // ocupam mais altura — sem este ajuste, a Crônica (o elemento
+        // assinatura do jogo) fica espremida contra o rodapé de botões.
+        setLayout(new BorderLayout(16, 10));
         setBackground(Tema.BREU);
-        setBorder(BorderFactory.createEmptyBorder(20, 24, 20, 24));
+        setBorder(BorderFactory.createEmptyBorder(14, 24, 14, 24));
 
         add(construirTopo(), BorderLayout.NORTH);
         add(painelCronica, BorderLayout.CENTER);
@@ -106,20 +111,44 @@ public class TelaDeBatalha extends JPanel {
         botaoFugir.setEnabled(emAndamento);
     }
 
+    /**
+     * Os três heróis lado a lado (horizontal, não mais empilhados) ocupando
+     * ~2/3 da largura à esquerda; o monstro nos outros ~1/3, à direita. Um
+     * empilhamento vertical dos três triplicava a altura do topo e espremia
+     * a Crônica contra o rodapé — ela é o elemento assinatura da tela e
+     * precisa da maior fatia de altura disponível.
+     */
     private JPanel construirTopo() {
-        JPanel topo = new JPanel(new BorderLayout(0, 12));
+        JPanel topo = new JPanel(new BorderLayout(0, 8));
         topo.setOpaque(false);
 
-        JPanel colunaHerois = new JPanel(new GridLayout(paineisDeHerois.size(), 1, 0, 8));
-        colunaHerois.setOpaque(false);
+        JPanel linhaDeHerois = new JPanel(new GridLayout(1, paineisDeHerois.size(), 10, 0));
+        linhaDeHerois.setOpaque(false);
         for (PainelStatusPersonagem painel : paineisDeHerois) {
-            colunaHerois.add(painel);
+            linhaDeHerois.add(painel);
         }
 
-        JPanel linha = new JPanel(new GridLayout(1, 2, 16, 0));
+        // GridBagLayout em vez de GridLayout: a proporção é 2:1 (heróis :
+        // monstro), não a divisão 50/50 que um GridLayout de 2 colunas daria.
+        JPanel linha = new JPanel(new GridBagLayout());
         linha.setOpaque(false);
-        linha.add(colunaHerois);
-        linha.add(painelDoMonstro);
+
+        GridBagConstraints restricaoHerois = new GridBagConstraints();
+        restricaoHerois.gridx = 0;
+        restricaoHerois.gridy = 0;
+        restricaoHerois.weightx = 2;
+        restricaoHerois.weighty = 1;
+        restricaoHerois.fill = GridBagConstraints.BOTH;
+        linha.add(linhaDeHerois, restricaoHerois);
+
+        GridBagConstraints restricaoMonstro = new GridBagConstraints();
+        restricaoMonstro.gridx = 1;
+        restricaoMonstro.gridy = 0;
+        restricaoMonstro.weightx = 1;
+        restricaoMonstro.weighty = 1;
+        restricaoMonstro.fill = GridBagConstraints.BOTH;
+        restricaoMonstro.insets = new Insets(0, 16, 0, 0);
+        linha.add(painelDoMonstro, restricaoMonstro);
 
         rotuloVezDe.setFont(Tema.SUBTITULO);
         rotuloVezDe.setForeground(Tema.TOCHA);
@@ -152,23 +181,18 @@ public class TelaDeBatalha extends JPanel {
             }
         }
         if (usaveis.isEmpty()) {
-            JOptionPane.showMessageDialog(this, "Não há itens utilizáveis.", "Usar item",
-                    JOptionPane.INFORMATION_MESSAGE);
+            Dialogos.mensagem(this, "Usar item", "Não há itens utilizáveis.");
             return;
         }
-        JComboBox<Usavel> combo = new JComboBox<>(usaveis.toArray(new Usavel[0]));
-        int opcao = JOptionPane.showConfirmDialog(this, combo, "Qual item usar?",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        if (opcao != JOptionPane.OK_OPTION) {
+        Usavel escolhido = Dialogos.escolher(this, "Usar item", "Qual item usar?", usaveis);
+        if (escolhido == null) {
             return;
         }
-        executar(AcaoDeTurno.USAR_ITEM, (Usavel) combo.getSelectedItem());
+        executar(AcaoDeTurno.USAR_ITEM, escolhido);
     }
 
     private void aoClicarFugir() {
-        int confirmacao = JOptionPane.showConfirmDialog(this, "Fugir da batalha agora?",
-                "Confirmar fuga", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (confirmacao == JOptionPane.YES_OPTION) {
+        if (Dialogos.confirmar(this, "Confirmar fuga", "Fugir da batalha agora?")) {
             executar(AcaoDeTurno.FUGIR, null);
         }
     }
@@ -178,10 +202,10 @@ public class TelaDeBatalha extends JPanel {
         try {
             controlador.executarAcao(acao, item);
         } catch (ManaInsuficienteException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Mana insuficiente", JOptionPane.WARNING_MESSAGE);
+            Dialogos.mensagem(this, "Mana insuficiente", e.getMessage());
             return;
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
             return;
         }
         atualizar();
@@ -193,9 +217,8 @@ public class TelaDeBatalha extends JPanel {
         switch (batalha.getEstado()) {
             case VITORIA -> tratarVitoria();
             case DERROTA -> {
-                JOptionPane.showMessageDialog(this,
-                        "O grupo foi derrotado, mas um andarilho os resgata e os leva de volta ao acampamento.",
-                        "Derrota", JOptionPane.INFORMATION_MESSAGE);
+                Dialogos.mensagem(this, "Derrota",
+                        "O grupo foi derrotado, mas um andarilho os resgata e os leva de volta ao acampamento.");
                 navegador.mostrarTela(Tela.INVENTARIO);
             }
             case FUGA -> navegador.mostrarTela(Tela.INVENTARIO);
@@ -215,16 +238,15 @@ public class TelaDeBatalha extends JPanel {
         } catch (InventarioCheioException e) {
             tratarInventarioCheio(e);
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro ao salvar", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
         finalizarVitoria();
     }
 
     private void tratarInventarioCheio(InventarioCheioException excecaoOriginal) {
-        int resposta = JOptionPane.showConfirmDialog(this,
-                excecaoOriginal.getMessage() + "\nDescartar um item para abrir espaço?",
-                "Inventário cheio", JOptionPane.YES_NO_OPTION, JOptionPane.WARNING_MESSAGE);
-        if (resposta != JOptionPane.YES_OPTION) {
+        boolean confirmado = Dialogos.confirmar(this, "Inventário cheio",
+                excecaoOriginal.getMessage() + "\nDescartar um item para abrir espaço?");
+        if (!confirmado) {
             controlador.abandonarLoot();
             return;
         }
@@ -237,28 +259,23 @@ public class TelaDeBatalha extends JPanel {
             controlador.descartarItem(itemParaDescartar);
             controlador.coletarLoot();
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 
     private Item escolherItemParaDescarte() {
         List<Item> itens = controlador.getGrupoAtivo().getInventario().listar();
-        JComboBox<Item> combo = new JComboBox<>(itens.toArray(new Item[0]));
-        int opcao = JOptionPane.showConfirmDialog(this, combo, "Escolha o item a descartar",
-                JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-        return opcao == JOptionPane.OK_OPTION ? (Item) combo.getSelectedItem() : null;
+        return Dialogos.escolher(this, "Escolha o item a descartar", "Qual item descartar?", itens);
     }
 
     private void finalizarVitoria() {
         if (controlador.venceuOJogo()) {
-            JOptionPane.showMessageDialog(this,
+            Dialogos.mensagem(this, "Vitória final!",
                     "O Dragão Ancestral foi derrotado! A masmorra está em paz — a crônica do grupo "
-                            + "termina aqui, vitoriosa.",
-                    "Vitória final!", JOptionPane.INFORMATION_MESSAGE);
+                            + "termina aqui, vitoriosa.");
             navegador.mostrarTela(Tela.INICIAL);
         } else {
-            JOptionPane.showMessageDialog(this, "Vitória! O grupo se prepara para a próxima descida.",
-                    "Vitória", JOptionPane.INFORMATION_MESSAGE);
+            Dialogos.mensagem(this, "Vitória", "Vitória! O grupo se prepara para a próxima descida.");
             navegador.mostrarTela(Tela.INVENTARIO);
         }
     }

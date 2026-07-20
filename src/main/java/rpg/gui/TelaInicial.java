@@ -10,9 +10,7 @@ import java.util.List;
 import javax.swing.Box;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
-import javax.swing.JComboBox;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 
 import rpg.controlador.ControladorDeJogo;
@@ -85,19 +83,17 @@ public class TelaInicial extends JPanel {
         try {
             List<String> gruposSalvos = controlador.listarGruposSalvos();
             if (gruposSalvos.isEmpty()) {
-                JOptionPane.showMessageDialog(this, "Nenhum grupo salvo ainda. Comece uma nova aventura.",
-                        "Continuar", JOptionPane.INFORMATION_MESSAGE);
+                Dialogos.mensagem(this, "Continuar", "Nenhum grupo salvo ainda. Comece uma nova aventura.");
                 return;
             }
-            JComboBox<String> selecaoDeGrupo = new JComboBox<>(gruposSalvos.toArray(new String[0]));
-            int escolha = JOptionPane.showConfirmDialog(this, selecaoDeGrupo, "Escolha o grupo",
-                    JOptionPane.OK_CANCEL_OPTION, JOptionPane.PLAIN_MESSAGE);
-            if (escolha == JOptionPane.OK_OPTION) {
-                controlador.carregarGrupo((String) selecaoDeGrupo.getSelectedItem());
+            String grupoEscolhido = Dialogos.escolher(this, "Escolha o grupo", "Qual grupo continuar?",
+                    gruposSalvos);
+            if (grupoEscolhido != null) {
+                controlador.carregarGrupo(grupoEscolhido);
                 navegador.mostrarTela(Tela.INVENTARIO);
             }
         } catch (PersistenciaException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 

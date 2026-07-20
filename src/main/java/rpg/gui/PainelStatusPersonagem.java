@@ -1,7 +1,9 @@
 package rpg.gui;
 
 import java.awt.BorderLayout;
+import java.awt.Dimension;
 
+import javax.swing.Box;
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JLabel;
@@ -31,7 +33,7 @@ public class PainelStatusPersonagem extends JPanel {
         setBackground(Tema.PEDRA);
         setBorder(BorderFactory.createCompoundBorder(
                 BorderFactory.createLineBorder(Tema.TOCHA, 1),
-                BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+                BorderFactory.createEmptyBorder(4, 10, 4, 10)));
 
         rotuloNome.setFont(Tema.SUBTITULO);
         rotuloNome.setForeground(Tema.PERGAMINHO);
@@ -43,6 +45,11 @@ public class PainelStatusPersonagem extends JPanel {
         rotuloRecurso.setForeground(Tema.PERGAMINHO);
 
         linhaDeRecurso.setOpaque(false);
+        // BorderLayout estica seu componente CENTER para preencher a altura
+        // da linha, ignorando o max size da barra — sem este teto aqui, a
+        // barra de recurso do herói também esticaria como a de vida chegava
+        // a esticar antes da correção em BarraDeRecurso.
+        linhaDeRecurso.setMaximumSize(new Dimension(Integer.MAX_VALUE, BarraDeRecurso.ALTURA_PREFERIDA));
         linhaDeRecurso.add(rotuloRecurso, BorderLayout.WEST);
 
         add(rotuloNome);
@@ -50,6 +57,10 @@ public class PainelStatusPersonagem extends JPanel {
         add(barraDeVida);
         add(linhaDeRecurso);
         add(rotuloArma);
+        // Cola vertical: com as barras de altura travada, qualquer espaço
+        // sobrando na célula (o caso do monstro, mais alta que a de um
+        // herói) vai para cá — conteúdo fica alinhado ao topo.
+        add(Box.createVerticalGlue());
     }
 
     /**
@@ -64,7 +75,7 @@ public class PainelStatusPersonagem extends JPanel {
         if (personagem instanceof Heroi heroi) {
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(Tema.corDaClasse(heroi.getTipo()), 1),
-                    BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+                    BorderFactory.createEmptyBorder(4, 10, 4, 10)));
             rotuloClasseNivel.setText(heroi.getTipo().getRotulo() + " · nível " + heroi.getNivel());
             rotuloClasseNivel.setVisible(true);
 
@@ -84,7 +95,7 @@ public class PainelStatusPersonagem extends JPanel {
         } else {
             setBorder(BorderFactory.createCompoundBorder(
                     BorderFactory.createLineBorder(Tema.TOCHA, 1),
-                    BorderFactory.createEmptyBorder(8, 10, 8, 10)));
+                    BorderFactory.createEmptyBorder(4, 10, 4, 10)));
             rotuloClasseNivel.setVisible(false);
             linhaDeRecurso.setVisible(false);
             rotuloArma.setVisible(false);

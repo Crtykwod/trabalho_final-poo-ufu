@@ -4,6 +4,7 @@ import java.awt.BorderLayout;
 import java.awt.Color;
 import java.awt.Component;
 import java.awt.Dimension;
+import java.awt.Font;
 import java.awt.GridLayout;
 import java.awt.event.ActionEvent;
 
@@ -12,7 +13,6 @@ import javax.swing.BoxLayout;
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JLabel;
-import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JTextField;
 import javax.swing.SwingConstants;
@@ -104,8 +104,12 @@ public class TelaCriacaoDeGrupo extends JPanel {
         rotuloClasse.setForeground(corDaClasse);
         rotuloClasse.setAlignmentX(Component.CENTER_ALIGNMENT);
 
+        // Tema.NUMEROS (Monospaced Bold) tem um "M" maiúsculo com glifo
+        // quebrado neste JDK ("Mana" renderiza como "Hana"); esta linha é
+        // texto corrido, não dígitos de barra, então usa CORPO em negrito —
+        // Tema.NUMEROS continua reservado para os números das barras.
         JLabel rotuloAtributos = new JLabel(atributos);
-        rotuloAtributos.setFont(Tema.NUMEROS);
+        rotuloAtributos.setFont(Tema.CORPO.deriveFont(Font.BOLD));
         rotuloAtributos.setForeground(Tema.PERGAMINHO);
         rotuloAtributos.setAlignmentX(Component.CENTER_ALIGNMENT);
 
@@ -120,7 +124,7 @@ public class TelaCriacaoDeGrupo extends JPanel {
         rotuloNome.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         campoNome.setFont(Tema.CORPO);
-        campoNome.setMaximumSize(new Dimension(200, 30));
+        campoNome.setMaximumSize(new Dimension(200, 34));
         campoNome.setAlignmentX(Component.CENTER_ALIGNMENT);
 
         card.add(rotuloClasse);
@@ -158,9 +162,9 @@ public class TelaCriacaoDeGrupo extends JPanel {
                     campoNomeMago.getText(), campoNomeArqueiro.getText());
             navegador.mostrarTela(Tela.INVENTARIO);
         } catch (NomeDeHeroiInvalidoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Nome inválido", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         } catch (JogoException e) {
-            JOptionPane.showMessageDialog(this, e.getMessage(), "Erro", JOptionPane.ERROR_MESSAGE);
+            Dialogos.erro(this, e.getMessage());
         }
     }
 
