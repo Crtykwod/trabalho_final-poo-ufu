@@ -2,6 +2,8 @@ package rpg.gui;
 
 import java.awt.CardLayout;
 import java.awt.Dimension;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
 
 import javax.swing.JFrame;
 
@@ -47,7 +49,14 @@ public class JanelaPrincipal extends JFrame implements Navegador {
         getContentPane().add(telaDeBatalha, Tela.BATALHA.name());
         getContentPane().add(telaDeHistorico, Tela.HISTORICO.name());
 
-        setDefaultCloseOperation(JFrame.EXIT_ON_CLOSE);
+        // O X da janela não fecha direto: avisa o listener, que pede confirmação.
+        setDefaultCloseOperation(JFrame.DO_NOTHING_ON_CLOSE);
+        addWindowListener(new WindowAdapter() {
+            @Override
+            public void windowClosing(WindowEvent evento) {
+                sair();
+            }
+        });
         setSize(LARGURA, ALTURA);
         setMinimumSize(new Dimension(LARGURA_MINIMA, ALTURA_MINIMA));
         setLocationRelativeTo(null);
@@ -71,5 +80,12 @@ public class JanelaPrincipal extends JFrame implements Navegador {
             case HISTORICO -> telaDeHistorico.atualizar();
         }
         cardLayout.show(getContentPane(), tela.name());
+    }
+
+    @Override
+    public void sair() {
+        if (Dialogos.confirmar(this, "Sair", "Deseja mesmo sair?")) {
+            System.exit(0);
+        }
     }
 }
