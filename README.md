@@ -5,7 +5,7 @@ Orientada a Objetos, em Java 17 com interface gráfica Swing e sem dependências
 
 O jogador monta um grupo de três heróis (Guerreiro, Mago e Arqueiro), gerencia o
 inventário compartilhado e desce a masmorra numa sequência de batalhas por turnos —
-Goblin, Golem e o chefe Dragão Ancestral. O progresso é salvo automaticamente em
+Goblin, Esqueleto, Golem e o chefe Dragão Ancestral. O progresso é salvo automaticamente em
 arquivo texto legível e pode ser carregado a qualquer momento.
 
 Documentos de projeto: [arquitetura](docs/arquitetura.md) ·

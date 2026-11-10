@@ -14,7 +14,7 @@
 **A Crônica da Masmorra** é um RPG por turnos em que o jogador monta um **grupo de três
 heróis** — um **Guerreiro**, um **Mago** e um **Arqueiro**, nomeados por ele — e desce a
 masmorra numa sequência linear de batalhas contra monstros de dificuldade crescente
-(**Goblin** → **Golem** → **Dragão Ancestral**, o chefe). Entre batalhas, o jogador
+(**Goblin** → **Esqueleto** → **Golem** → **Dragão Ancestral**, o chefe). Entre batalhas, o jogador
 gerencia o inventário compartilhado do grupo (armas equipáveis e poções consumíveis).
 O progresso é **salvo automaticamente** em arquivo texto legível: fechando e reabrindo o
 jogo, o grupo volta com níveis, experiência e inventário intactos. Não há mapa, loja nem
@@ -91,7 +91,7 @@ rpg
 ├── modelo
 │   ├── personagem         1ª hierarquia (polimorfismo principal)
 │   │   ├── Personagem*, Heroi*, Guerreiro, Mago, Arqueiro
-│   │   ├── Monstro*, Goblin, Golem, DragaoAncestral
+│   │   ├── Monstro*, Goblin, Esqueleto, Golem, DragaoAncestral
 │   │   ├── GrupoDeHerois
 │   │   └── TipoDeHeroi (enum)
 │   ├── item               2ª hierarquia + inventário
@@ -141,7 +141,8 @@ e `dados/historico.txt`.
 | `GrupoDeHerois` | classe | `nome`, lista de `Heroi`, `batalhasVencidas`; cria seu `Inventario` no construtor — o construtor valida 1..3 heróis e lança `IllegalArgumentException` (unchecked: erro de programação, não regra de jogo) se violado; `heroisVivos()`, `estaDerrotado()`, `distribuirExperiencia()`. | **compõe** `Inventario`; **agrega** `Heroi` 1..3 |
 | `Monstro` | **abstrata** | `recompensaXp`, `itemDeRecompensa` (loot entregue ao vencedor); mantém `atacar()` abstrato; `agir(List<Heroi>)` sorteia o alvo via `Sorte` e ataca (o Dragão sobrescreve). | herda `Personagem`; **agrega** `Item` |
 | `Goblin` | classe | nível 1: dano baixo com pequena variação. Implementação curta e didática. | herda `Monstro` |
-| `Golem` | classe | nível 2: dano alto, 30% de chance de errar. **[corte 2]** | herda `Monstro` |
+| `Esqueleto` | classe | nível 2: dano médio, 25% de chance de golpear de novo no mesmo turno. Incluído na Sprint 2 de PDS (SCRUM-10). | herda `Monstro` |
+| `Golem` | classe | nível 3: dano alto, 30% de chance de errar. **[corte 2]** | herda `Monstro` |
 | `DragaoAncestral` | classe | chefe: a cada 3º turno, a Baforada Flamejante atinge **todos** os heróis vivos (dano individual normal). | herda `Monstro` |
 | `Item` | **abstrata** | `nome`, `raridade`; **abstrato** `String descricao()`. | raiz da 2ª hierarquia |
 | `Raridade` | enum | `COMUM`, `RARO`, `LENDARIO` — colore a listagem do inventário. | usado por `Item` |
@@ -158,7 +159,7 @@ e `dados/historico.txt`.
 | `TipoDeEvento` | enum | `ATAQUE`, `HABILIDADE`, `ITEM`, `RECOMPENSA`, `SISTEMA` — categoriza cada linha da `Cronica` para a GUI colorir a narração. | usado por `LinhaDaCronica`, `PainelCronica` |
 | `ServicoDeBatalha` | classe | `executarAcaoDoHeroi(batalha, acao, itemOpcional)`: aplica a ação via chamadas **polimórficas**, avança para o próximo herói vivo; fechada a rodada, executa o turno do monstro; na vitória distribui XP e define o `lootPendente` na `Batalha`. `coletarLoot(batalha)` guarda o loot pendente no inventário do grupo (lança `InventarioCheioException` se cheio); `abandonarLoot(batalha)` o descarta sem guardar. | propaga exceções do jogo |
 | `ServicoDeGrupos` | classe | cria o grupo (`criar(nomeGrupo, nomeGuerreiro, nomeMago, nomeArqueiro)`), valida nomes e duplicata de grupo (via `repositorio.existe`) → `NomeDeHeroiInvalidoException`; regra de equipar/trocar arma; delega salvar/carregar/listar/excluir ao repositório. | depende da **interface** `RepositorioDeGrupos` |
-| `GeradorDeMonstros` | classe | `gerarParaBatalha(int batalhasVencidas)`: 0→Goblin, 1→Golem, 2+→Dragão; o loot das três batalhas é fixo e **determinístico** (Espada Curta / Cajado Rúnico / Lâmina Dracônica) — não usa `Sorte`. | cria `Monstro`s e itens |
+| `GeradorDeMonstros` | classe | `gerarParaBatalha(int batalhasVencidas)`: percorre a lista `SEQUENCIA` de receitas (`Supplier<Monstro>`) — 0→Goblin, 1→Esqueleto, 2→Golem, 3+→Dragão. `totalDeBatalhas()` é o tamanho dessa lista e define o fim de jogo no controlador (fonte única da sequência). O loot é fixo e **determinístico** (Espada Curta / Arco de Osso / Cajado Rúnico / Lâmina Dracônica) — não usa `Sorte`. | cria `Monstro`s e itens |
 | `RepositorioDeGrupos` | interface | `salvar(grupo)`, `carregar(nome)`, `listarNomes()`, `existe(nome)`, `excluir(nome)`. `existe()` checa duplicata de nome (por slug) na criação do grupo. Justificativa didática: trocar arquivo por banco = escrever uma classe nova. | implementada em arquivo texto |
 | `RepositorioDeGruposEmArquivoTexto` | classe | grava/lê `dados/grupos/<nome>.txt` no formato `chave=valor` (seção 6); parser manual lança `ArquivoCorrompidoException` (linha e motivo); valida a contagem de heróis (1..3) **antes** de construir o `GrupoDeHerois`, convertendo a violação em `ArquivoCorrompidoException` em vez da `IllegalArgumentException` do construtor; demais falhas de I/O viram `PersistenciaException` com causa encadeada. | implementa a interface |
 | `HistoricoDeBatalhas` | classe | anexa `data;grupo;monstro;resultado;turnos` em `dados/historico.txt` e lê para a tela. | usada pelo controlador |

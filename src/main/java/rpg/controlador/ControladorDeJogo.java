@@ -30,8 +30,6 @@ import rpg.servico.ServicoDeGrupos;
  */
 public class ControladorDeJogo {
 
-    private static final int BATALHAS_PARA_VENCER_O_JOGO = 3;
-
     private final ServicoDeGrupos servicoDeGrupos;
     private final ServicoDeBatalha servicoDeBatalha;
     private final GeradorDeMonstros geradorDeMonstros;
@@ -128,9 +126,12 @@ public class ControladorDeJogo {
         servicoDeBatalha.abandonarLoot(batalhaCorrente);
     }
 
-    /** {@code true} quando o grupo venceu o Dragão Ancestral (3ª batalha). */
+    /**
+     * {@code true} quando o grupo venceu o último monstro da masmorra (o
+     * Dragão Ancestral). O total vem do gerador, a única fonte da sequência.
+     */
     public boolean venceuOJogo() {
-        return grupoAtivo != null && grupoAtivo.getBatalhasVencidas() >= BATALHAS_PARA_VENCER_O_JOGO;
+        return grupoAtivo != null && grupoAtivo.getBatalhasVencidas() >= geradorDeMonstros.totalDeBatalhas();
     }
 
     public String usarItemForaDeBatalha(Usavel usavel, Personagem alvo) throws JogoException {
