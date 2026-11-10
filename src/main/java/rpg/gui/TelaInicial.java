@@ -48,7 +48,7 @@ public class TelaInicial extends JPanel {
         JButton botaoNovaAventura = criarBotao("Nova aventura", this::aoClicarEmNovaAventura);
         JButton botaoContinuar = criarBotao("Continuar", this::aoClicarEmContinuar);
         JButton botaoHistorico = criarBotao("Crônicas passadas", this::aoClicarEmHistorico);
-        JButton botaoSair = criarBotao("Sair", evento -> System.exit(0));
+        JButton botaoSair = criarBotao("Sair", evento -> navegador.sair());
 
         add(Box.createVerticalGlue());
         add(titulo);
