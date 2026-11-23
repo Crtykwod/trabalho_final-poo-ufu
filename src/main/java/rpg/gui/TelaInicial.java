@@ -18,11 +18,31 @@ import rpg.excecao.PersistenciaException;
 
 /**
  * Tela de abertura do jogo: título, subtítulo e o menu principal — Nova
- * aventura, Continuar, Crônicas passadas e Sair.
+ * aventura, Continuar, Crônicas passadas, Ajuda e Sair.
  */
 public class TelaInicial extends JPanel {
 
     private static final Dimension TAMANHO_BOTAO = new Dimension(320, 52);
+
+    private static final String TEXTO_DA_AJUDA = """
+            OBJETIVO
+            Atravesse a masmorra vencendo, em ordem, o Goblin, o Esqueleto, o Golem e o chefe, \
+            o Dragão Ancestral. Cada vitória dá experiência (os heróis sobem de nível) e itens de loot.
+
+            OS HERÓIS
+            • Guerreiro — muita vida. Golpe Furioso: dano dobrado, gasta 1 de Vigor.
+            • Mago — ataca com Bola de Fogo (gasta mana). Cura Arcana: cura o aliado mais ferido.
+            • Arqueiro — pode acertar críticos. Flecha Certeira: dano alto garantido, gasta 1 flecha encantada.
+
+            NA BATALHA, cada herói escolhe uma ação por rodada:
+            • Atacar — ataque comum no monstro.
+            • Habilidade — a habilidade especial do herói.
+            • Usar item — bebe uma poção do inventário.
+            • Fugir — encerra a batalha, sem recompensa.
+
+            SALVAMENTO
+            O jogo salva sozinho ao fim de cada batalha e a cada mudança no inventário. \
+            Use "Continuar" para retomar o seu grupo.""";
 
     private final ControladorDeJogo controlador;
     private final Navegador navegador;
@@ -48,6 +68,8 @@ public class TelaInicial extends JPanel {
         JButton botaoNovaAventura = criarBotao("Nova aventura", this::aoClicarEmNovaAventura);
         JButton botaoContinuar = criarBotao("Continuar", this::aoClicarEmContinuar);
         JButton botaoHistorico = criarBotao("Crônicas passadas", this::aoClicarEmHistorico);
+        JButton botaoAjuda = criarBotao("Ajuda",
+                evento -> Dialogos.mensagemLonga(this, "Como jogar", TEXTO_DA_AJUDA));
         JButton botaoSair = criarBotao("Sair", evento -> navegador.sair());
 
         add(Box.createVerticalGlue());
@@ -60,6 +82,8 @@ public class TelaInicial extends JPanel {
         add(botaoContinuar);
         add(Box.createVerticalStrut(12));
         add(botaoHistorico);
+        add(Box.createVerticalStrut(12));
+        add(botaoAjuda);
         add(Box.createVerticalStrut(12));
         add(botaoSair);
         add(Box.createVerticalGlue());
