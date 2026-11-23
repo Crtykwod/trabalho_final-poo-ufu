@@ -94,9 +94,8 @@ public class ServicoDeBatalha {
             batalha.getCronica().adicionar(narrativa, TipoDeEvento.RECOMPENSA);
         }
 
-        Item loot = monstro.getItemDeRecompensa();
-        if (loot != null) {
-            batalha.definirLootPendente(loot);
+        batalha.definirLootPendente(monstro.getItensDeRecompensa());
+        for (Item loot : monstro.getItensDeRecompensa()) {
             batalha.getCronica().adicionar(
                     monstro.getNome() + " deixou cair: " + loot.getNome() + ".", TipoDeEvento.RECOMPENSA);
         }
@@ -116,8 +115,8 @@ public class ServicoDeBatalha {
     }
 
     /**
-     * Guarda o loot pendente no inventário do grupo. Sem loot pendente,
-     * devolve string vazia sem alterar nada — protege contra chamada dupla.
+     * Guarda o próximo item de loot pendente no inventário do grupo. Sem loot
+     * pendente, devolve string vazia sem alterar nada — protege contra chamada dupla.
      */
     public String coletarLoot(Batalha batalha) throws InventarioCheioException {
         Item loot = batalha.getLootPendente();
@@ -125,15 +124,19 @@ public class ServicoDeBatalha {
             return "";
         }
         batalha.getGrupo().getInventario().adicionar(loot);
-        batalha.limparLootPendente();
+        batalha.removerLootPendente();
         String narrativa = loot.getNome() + " guardado no inventário.";
         batalha.getCronica().adicionar(narrativa, TipoDeEvento.ITEM);
         return narrativa;
     }
 
-    /** Descarta o loot pendente sem guardá-lo no inventário. */
+    /** Descarta o próximo item de loot pendente sem guardá-lo no inventário. */
     public void abandonarLoot(Batalha batalha) {
-        batalha.limparLootPendente();
-        batalha.getCronica().adicionar("O item ficou para trás.", TipoDeEvento.SISTEMA);
+        Item loot = batalha.getLootPendente();
+        if (loot == null) {
+            return;
+        }
+        batalha.removerLootPendente();
+        batalha.getCronica().adicionar(loot.getNome() + " ficou para trás.", TipoDeEvento.SISTEMA);
     }
 }

@@ -4,6 +4,7 @@ import java.util.List;
 import java.util.function.Supplier;
 
 import rpg.modelo.item.Arma;
+import rpg.modelo.item.PocaoDeCura;
 import rpg.modelo.item.Raridade;
 import rpg.modelo.personagem.DragaoAncestral;
 import rpg.modelo.personagem.Esqueleto;
@@ -14,7 +15,7 @@ import rpg.modelo.personagem.Monstro;
 /**
  * Fábrica dos monstros da masmorra, um por batalha vencida do grupo: Goblin,
  * Esqueleto, Golem e, por fim, o Dragão Ancestral. Cada monstro já nasce
- * equipado com o item de loot que entrega ao grupo vencedor.
+ * equipado com os itens de loot que entrega ao grupo vencedor.
  *
  * <p>A lista {@link #SEQUENCIA} é a única fonte da verdade sobre a masmorra:
  * o fim de jogo ({@link #totalDeBatalhas()}) é o tamanho dela, então
@@ -29,7 +30,8 @@ public class GeradorDeMonstros {
      */
     private static final List<Supplier<Monstro>> SEQUENCIA = List.of(
             () -> new Goblin(new Arma("Espada Curta", Raridade.COMUM, 3)),
-            () -> new Esqueleto(new Arma("Arco de Osso", Raridade.RARO, 4)),
+            () -> new Esqueleto(new Arma("Arco de Osso", Raridade.RARO, 4),
+                    new PocaoDeCura("Poção de Cura Maior", Raridade.RARO, 50)),
             () -> new Golem(new Arma("Cajado Rúnico", Raridade.RARO, 5)),
             () -> new DragaoAncestral(new Arma("Lâmina Dracônica", Raridade.LENDARIO, 8)));
 

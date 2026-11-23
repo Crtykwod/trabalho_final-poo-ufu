@@ -14,8 +14,8 @@ public class DragaoAncestral extends Monstro {
 
     private int turnos = 0;
 
-    public DragaoAncestral(Item itemDeRecompensa) {
-        super("Dragão Ancestral", 120, 10, 150, itemDeRecompensa);
+    public DragaoAncestral(Item... itensDeRecompensa) {
+        super("Dragão Ancestral", 120, 10, 150, itensDeRecompensa);
     }
 
     @Override

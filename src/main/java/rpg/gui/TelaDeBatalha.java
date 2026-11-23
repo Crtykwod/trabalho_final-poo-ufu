@@ -207,11 +207,19 @@ public class TelaDeBatalha extends JPanel {
     }
 
     /**
-     * Coleta o loot pendente. Inventário cheio oferece descartar um item e
-     * tenta coletar de novo, uma única vez; cancelar qualquer diálogo
-     * abandona o loot. Ao final, sempre exibe o diálogo de vitória e navega.
+     * Coleta o loot pendente, um item por vez. Inventário cheio oferece
+     * descartar um item e tenta coletar de novo, uma única vez; cancelar
+     * qualquer diálogo abandona aquele item. Ao final, sempre exibe o diálogo
+     * de vitória e navega.
      */
     private void tratarVitoria() {
+        while (controlador.getBatalhaCorrente().getLootPendente() != null) {
+            coletarProximoLoot();
+        }
+        finalizarVitoria();
+    }
+
+    private void coletarProximoLoot() {
         try {
             controlador.coletarLoot();
         } catch (InventarioCheioException e) {
@@ -219,7 +227,6 @@ public class TelaDeBatalha extends JPanel {
         } catch (JogoException e) {
             Dialogos.erro(this, e.getMessage());
         }
-        finalizarVitoria();
     }
 
     private void tratarInventarioCheio(InventarioCheioException excecaoOriginal) {

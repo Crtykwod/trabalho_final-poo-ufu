@@ -8,7 +8,7 @@ import rpg.util.Sorte;
 /**
  * Raiz dos inimigos da masmorra. Além dos atributos de {@link Personagem},
  * todo monstro carrega a recompensa que entrega ao grupo que o derrota: XP
- * e, opcionalmente, um item de loot.
+ * e zero ou mais itens de loot.
  *
  * <p>{@link #agir(List)} é o comportamento de turno do monstro fora de
  * batalha manual — por padrão sorteia um alvo entre os heróis vivos e
@@ -18,20 +18,20 @@ import rpg.util.Sorte;
 public abstract class Monstro extends Personagem {
 
     private final int recompensaXp;
-    private final Item itemDeRecompensa;
+    private final List<Item> itensDeRecompensa;
 
-    protected Monstro(String nome, int pvMax, int forca, int recompensaXp, Item itemDeRecompensa) {
+    protected Monstro(String nome, int pvMax, int forca, int recompensaXp, Item... itensDeRecompensa) {
         super(nome, pvMax, forca);
         this.recompensaXp = recompensaXp;
-        this.itemDeRecompensa = itemDeRecompensa;
+        this.itensDeRecompensa = List.of(itensDeRecompensa);
     }
 
     public int getRecompensaXp() {
         return recompensaXp;
     }
 
-    public Item getItemDeRecompensa() {
-        return itemDeRecompensa;
+    public List<Item> getItensDeRecompensa() {
+        return itensDeRecompensa;
     }
 
     /** Sorteia um alvo entre os heróis vivos e devolve a narrativa do ataque. */
