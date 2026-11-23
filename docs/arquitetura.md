@@ -174,7 +174,7 @@ e `dados/historico.txt`.
 | `Tela` | enum | `INICIAL`, `CRIACAO`, `INVENTARIO`, `BATALHA`, `HISTORICO` — um valor por card do `CardLayout`. | usado por `Navegador`/GUI |
 | `JanelaPrincipal` | classe | `JFrame` único 1100×720 com `CardLayout`; implementa `Navegador`; `mostrarTela(Tela)`. | compõe as telas |
 | `Tema` | classe | constantes visuais (paleta, fontes, dimensões) de `docs/design-visual.md`. | usada por toda a GUI |
-| `TelaInicial` | classe | menu: Nova Aventura, Continuar (`JComboBox` de grupos salvos), Histórico, Sair. | trata `PersistenciaException` |
+| `TelaInicial` | classe | menu: Nova Aventura, Continuar (`JComboBox` de grupos salvos), Histórico, Ajuda (diálogo "Como jogar" com as regras), Sair. | trata `PersistenciaException` |
 | `TelaCriacaoDeGrupo` | classe | nome do grupo + 3 cards de classe (um nome por herói, atributos e habilidade à vista — herança visível); trata `NomeDeHeroiInvalidoException`. | usa `TipoDeHeroi` |
 | `TelaDeBatalha` | classe | painéis de status dos 3 heróis × painel do monstro; "vez de" destacado; botões dos `AcaoDeTurno` habilitados por estado; `PainelCronica` central; trata `ManaInsuficienteException` (turno preservado) e `InventarioCheioException` (oferece descartar). | usa enums de combate |
 | `TelaDeInventario` | classe | hub entre batalhas: `JList` com raridade colorida e `descricao()` polimórfica; Equipar/Usar/Descartar/**Descer à próxima batalha**. | delega ao controlador |

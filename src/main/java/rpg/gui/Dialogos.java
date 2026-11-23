@@ -47,6 +47,7 @@ import javax.swing.SwingUtilities;
 public final class Dialogos {
 
     private static final int LARGURA_DO_TEXTO = 340;
+    private static final int LARGURA_DO_TEXTO_LONGO = 560;
     private static final int LARGURA_MINIMA = 320;
 
     private Dialogos() {
@@ -54,7 +55,16 @@ public final class Dialogos {
 
     /** Diálogo informativo com um único botão "OK". */
     public static void mensagem(Component pai, String titulo, String texto) {
-        JDialog dialogo = construirBase(pai, titulo, texto, null, Tema.TOCHA);
+        mensagem(pai, titulo, texto, LARGURA_DO_TEXTO);
+    }
+
+    /** Como {@link #mensagem}, mas mais largo — para textos longos, como a ajuda do jogo. */
+    public static void mensagemLonga(Component pai, String titulo, String texto) {
+        mensagem(pai, titulo, texto, LARGURA_DO_TEXTO_LONGO);
+    }
+
+    private static void mensagem(Component pai, String titulo, String texto, int larguraDoTexto) {
+        JDialog dialogo = construirBase(pai, titulo, texto, null, Tema.TOCHA, larguraDoTexto);
         JButton botaoOk = criarBotao("OK", dialogo, null);
         finalizar(dialogo, botaoOk, botaoOk);
         dialogo.setVisible(true);
@@ -62,7 +72,7 @@ public final class Dialogos {
 
     /** Diálogo de erro — título fixo "Algo deu errado", borda em {@link Tema#SANGUE}. */
     public static void erro(Component pai, String texto) {
-        JDialog dialogo = construirBase(pai, "Algo deu errado", texto, null, Tema.SANGUE);
+        JDialog dialogo = construirBase(pai, "Algo deu errado", texto, null, Tema.SANGUE, LARGURA_DO_TEXTO);
         JButton botaoOk = criarBotao("OK", dialogo, null);
         finalizar(dialogo, botaoOk, botaoOk);
         dialogo.setVisible(true);
@@ -71,7 +81,7 @@ public final class Dialogos {
     /** Diálogo de confirmação Sim/Não; devolve {@code true} somente se "Sim" for escolhido. */
     public static boolean confirmar(Component pai, String titulo, String pergunta) {
         AtomicBoolean resultado = new AtomicBoolean(false);
-        JDialog dialogo = construirBase(pai, titulo, pergunta, null, Tema.TOCHA);
+        JDialog dialogo = construirBase(pai, titulo, pergunta, null, Tema.TOCHA, LARGURA_DO_TEXTO);
         JButton botaoSim = criarBotao("Sim", dialogo, () -> resultado.set(true));
         JButton botaoNao = criarBotao("Não", dialogo, null);
         finalizar(dialogo, botaoSim, botaoSim, botaoNao);
@@ -90,7 +100,7 @@ public final class Dialogos {
         opcoes.forEach(combo::addItem);
         estilizarCombo(combo);
 
-        JDialog dialogo = construirBase(pai, titulo, texto, combo, Tema.TOCHA);
+        JDialog dialogo = construirBase(pai, titulo, texto, combo, Tema.TOCHA, LARGURA_DO_TEXTO);
         JButton botaoOk = criarBotao("OK", dialogo, () -> {
             @SuppressWarnings("unchecked")
             T selecionado = (T) combo.getSelectedItem();
@@ -123,7 +133,7 @@ public final class Dialogos {
 
     /** Monta título, mensagem (com quebra automática) e o conteúdo extra opcional. */
     private static JDialog construirBase(Component pai, String titulo, String texto,
-            JComponent conteudoExtra, Color corDaBorda) {
+            JComponent conteudoExtra, Color corDaBorda, int larguraDoTexto) {
         Window janela = SwingUtilities.getWindowAncestor(pai);
         JDialog dialogo = new JDialog(janela, titulo, ModalityType.APPLICATION_MODAL);
         dialogo.setDefaultCloseOperation(JDialog.DISPOSE_ON_CLOSE);
@@ -139,7 +149,7 @@ public final class Dialogos {
         rotuloTitulo.setFont(Tema.SUBTITULO);
         rotuloTitulo.setForeground(Tema.TOCHA);
 
-        JLabel rotuloMensagem = new JLabel(paraHtmlComQuebra(texto));
+        JLabel rotuloMensagem = new JLabel(paraHtmlComQuebra(texto, larguraDoTexto));
         rotuloMensagem.setFont(Tema.CORPO);
         rotuloMensagem.setForeground(Tema.PERGAMINHO);
         rotuloMensagem.setAlignmentX(Component.LEFT_ALIGNMENT);
@@ -150,7 +160,7 @@ public final class Dialogos {
         centro.add(rotuloMensagem);
         if (conteudoExtra != null) {
             conteudoExtra.setAlignmentX(Component.LEFT_ALIGNMENT);
-            Dimension tamanhoDoExtra = new Dimension(LARGURA_DO_TEXTO, conteudoExtra.getPreferredSize().height);
+            Dimension tamanhoDoExtra = new Dimension(larguraDoTexto, conteudoExtra.getPreferredSize().height);
             conteudoExtra.setMaximumSize(tamanhoDoExtra);
             centro.add(Box.createVerticalStrut(14));
             centro.add(conteudoExtra);
@@ -203,12 +213,12 @@ public final class Dialogos {
     }
 
     /** Escapa HTML básico e envolve o texto num corpo de largura fixa para quebrar linha automaticamente. */
-    private static String paraHtmlComQuebra(String texto) {
+    private static String paraHtmlComQuebra(String texto, int larguraDoTexto) {
         String escapado = texto == null ? "" : texto
                 .replace("&", "&amp;")
                 .replace("<", "&lt;")
                 .replace(">", "&gt;")
                 .replace("\n", "<br>");
-        return "<html><body style='width:" + LARGURA_DO_TEXTO + "px'>" + escapado + "</body></html>";
+        return "<html><body style='width:" + larguraDoTexto + "px'>" + escapado + "</body></html>";
     }
 }
