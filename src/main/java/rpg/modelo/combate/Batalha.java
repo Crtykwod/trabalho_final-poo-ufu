@@ -1,6 +1,8 @@
 package rpg.modelo.combate;
 
+import java.util.ArrayDeque;
 import java.util.ArrayList;
+import java.util.Deque;
 import java.util.List;
 
 import rpg.modelo.item.Item;
@@ -28,7 +30,7 @@ public class Batalha {
 
     private int rodada = 1;
     private EstadoBatalha estado = EstadoBatalha.EM_ANDAMENTO;
-    private Item lootPendente;
+    private final Deque<Item> lootPendente = new ArrayDeque<>();
 
     public Batalha(GrupoDeHerois grupo, Monstro monstro) {
         this.grupo = grupo;
@@ -91,15 +93,17 @@ public class Batalha {
         aguardandoAcao.addAll(grupo.heroisVivos());
     }
 
+    /** Próximo item de loot a coletar, ou {@code null} quando não sobrou nenhum. */
     public Item getLootPendente() {
-        return lootPendente;
+        return lootPendente.peek();
     }
 
-    public void definirLootPendente(Item item) {
-        this.lootPendente = item;
+    public void definirLootPendente(List<Item> itens) {
+        lootPendente.addAll(itens);
     }
 
-    public void limparLootPendente() {
-        this.lootPendente = null;
+    /** Tira o próximo item da fila — foi coletado ou abandonado. */
+    public void removerLootPendente() {
+        lootPendente.poll();
     }
 }

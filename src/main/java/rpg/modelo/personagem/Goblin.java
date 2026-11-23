@@ -9,8 +9,8 @@ import rpg.util.Sorte;
  */
 public class Goblin extends Monstro {
 
-    public Goblin(Item itemDeRecompensa) {
-        super("Goblin", 40, 7, 60, itemDeRecompensa);
+    public Goblin(Item... itensDeRecompensa) {
+        super("Goblin", 40, 7, 60, itensDeRecompensa);
     }
 
     @Override

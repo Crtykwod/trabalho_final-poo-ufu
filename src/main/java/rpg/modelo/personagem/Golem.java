@@ -9,8 +9,8 @@ import rpg.util.Sorte;
  */
 public class Golem extends Monstro {
 
-    public Golem(Item itemDeRecompensa) {
-        super("Golem de Pedra", 70, 12, 90, itemDeRecompensa);
+    public Golem(Item... itensDeRecompensa) {
+        super("Golem de Pedra", 70, 12, 90, itensDeRecompensa);
     }
 
     @Override

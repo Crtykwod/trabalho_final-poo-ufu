@@ -66,9 +66,9 @@ classDiagram
         class Monstro {
             <<abstract>>
             -recompensaXp: int
-            -itemDeRecompensa: Item
+            -itensDeRecompensa: List~Item~
             +getRecompensaXp() int
-            +getItemDeRecompensa() Item
+            +getItensDeRecompensa() List~Item~
             +agir(heroisVivos: List~Heroi~) String
         }
         class Goblin {
@@ -155,13 +155,13 @@ classDiagram
             -aguardandoAcao: List~Heroi~
             -rodada: int
             -estado: EstadoBatalha
-            -lootPendente: Item
+            -lootPendente: Deque~Item~
             +heroiDaVez() Heroi
             +concluirAcaoDoHeroiDaVez() void
             +rodadaTerminou() boolean
             +novaRodada() void
             +definirEstado(estado: EstadoBatalha) void
-            +definirLootPendente(item: Item) void
+            +definirLootPendente(itens: List~Item~) void
         }
         class Cronica {
             -linhas: List~LinhaDaCronica~
@@ -275,7 +275,7 @@ classDiagram
     GrupoDeHerois "1" o-- "1..3" Heroi
     Inventario "1" o-- "0..8" Item
     Heroi "1" o-- "0..1" Arma : armaEquipada
-    Monstro "1" o-- "0..1" Item : itemDeRecompensa
+    Monstro "1" o-- "0..*" Item : itensDeRecompensa
     Batalha "1" o-- "1" GrupoDeHerois
     Batalha "1" o-- "1" Monstro
 

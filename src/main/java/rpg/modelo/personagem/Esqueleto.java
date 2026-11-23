@@ -10,8 +10,8 @@ import rpg.util.Sorte;
  */
 public class Esqueleto extends Monstro {
 
-    public Esqueleto(Item itemDeRecompensa) {
-        super("Esqueleto", 55, 8, 75, itemDeRecompensa);
+    public Esqueleto(Item... itensDeRecompensa) {
+        super("Esqueleto", 55, 8, 75, itensDeRecompensa);
     }
 
     @Override
