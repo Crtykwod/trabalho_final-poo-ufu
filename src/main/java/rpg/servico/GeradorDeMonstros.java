@@ -32,7 +32,8 @@ public class GeradorDeMonstros {
             () -> new Goblin(new Arma("Espada Curta", Raridade.COMUM, 3)),
             () -> new Esqueleto(new Arma("Arco de Osso", Raridade.RARO, 4),
                     new PocaoDeCura("Poção de Cura Maior", Raridade.RARO, 50)),
-            () -> new Golem(new Arma("Cajado Rúnico", Raridade.RARO, 5)),
+            () -> new Golem(new Arma("Cajado Rúnico", Raridade.RARO, 5),
+                    new Arma("Espada de Fogo", Raridade.RARO, 7)),
             () -> new DragaoAncestral(new Arma("Lâmina Dracônica", Raridade.LENDARIO, 8)));
 
     /**
