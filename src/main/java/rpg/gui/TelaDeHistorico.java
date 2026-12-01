@@ -23,11 +23,13 @@ import rpg.excecao.PersistenciaException;
 public class TelaDeHistorico extends JPanel {
 
     private static final String[] COLUNAS = {"Data", "Grupo", "Monstro", "Resultado", "Rodadas"};
+    private static final int COLUNA_RESULTADO = 3;
     private static final int COLUNA_RODADAS = 4;
 
     private final ControladorDeJogo controlador;
     private final Navegador navegador;
     private final DefaultTableModel modeloDaTabela;
+    private final JLabel rotuloDeTotais = new JLabel(" ", SwingConstants.CENTER);
 
     public TelaDeHistorico(ControladorDeJogo controlador, Navegador navegador) {
         this.controlador = controlador;
@@ -70,6 +72,14 @@ public class TelaDeHistorico extends JPanel {
         JScrollPane rolagem = new JScrollPane(tabela);
         rolagem.getViewport().setBackground(Tema.PEDRA);
 
+        rotuloDeTotais.setFont(Tema.CORPO);
+        rotuloDeTotais.setForeground(Tema.PERGAMINHO);
+
+        JPanel centro = new JPanel(new BorderLayout(0, 10));
+        centro.setOpaque(false);
+        centro.add(rolagem, BorderLayout.CENTER);
+        centro.add(rotuloDeTotais, BorderLayout.SOUTH);
+
         JButton botaoVoltar = new JButton("Voltar");
         Tema.estilizarBotao(botaoVoltar);
         botaoVoltar.addActionListener(evento -> navegador.mostrarTela(Tela.INICIAL));
@@ -79,13 +89,16 @@ public class TelaDeHistorico extends JPanel {
         painelDeBotoes.add(botaoVoltar);
 
         add(titulo, BorderLayout.NORTH);
-        add(rolagem, BorderLayout.CENTER);
+        add(centro, BorderLayout.CENTER);
         add(painelDeBotoes, BorderLayout.SOUTH);
     }
 
-    /** Recarrega as linhas do histórico a partir do arquivo em texto. */
+    /** Recarrega as linhas do histórico a partir do arquivo em texto, e os totais abaixo da tabela. */
     public void atualizar() {
         modeloDaTabela.setRowCount(0);
+        int vitorias = 0;
+        int derrotas = 0;
+        int fugas = 0;
         try {
             List<String> linhas = controlador.lerHistorico();
             for (String linha : linhas) {
@@ -101,9 +114,16 @@ public class TelaDeHistorico extends JPanel {
                     continue; // rodadas ilegíveis: ignora a linha
                 }
                 modeloDaTabela.addRow(campos);
+                switch (partes[COLUNA_RESULTADO]) {
+                    case "Vitória" -> vitorias++;
+                    case "Derrota" -> derrotas++;
+                    case "Fuga" -> fugas++;
+                    default -> { }
+                }
             }
         } catch (PersistenciaException e) {
             Dialogos.erro(this, e.getMessage());
         }
+        rotuloDeTotais.setText("Vitórias: " + vitorias + " · Derrotas: " + derrotas + " · Fugas: " + fugas);
     }
 }
