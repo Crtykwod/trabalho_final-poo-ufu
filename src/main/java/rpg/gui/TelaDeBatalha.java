@@ -197,7 +197,9 @@ public class TelaDeBatalha extends JPanel {
             case VITORIA -> tratarVitoria();
             case DERROTA -> {
                 Dialogos.mensagem(this, "Derrota",
-                        "O grupo foi derrotado, mas um andarilho os resgata e os leva de volta ao acampamento.");
+                        "O grupo resistiu " + rodadas(batalha.getRodada()) + " contra "
+                                + batalha.getMonstro().getNome() + ", mas foi derrotado.\n\n"
+                                + "Um andarilho os resgata e os leva de volta ao acampamento.");
                 navegador.mostrarTela(Tela.INVENTARIO);
             }
             case FUGA -> navegador.mostrarTela(Tela.INVENTARIO);
@@ -255,14 +257,33 @@ public class TelaDeBatalha extends JPanel {
     }
 
     private void finalizarVitoria() {
+        String resumo = resumoDaVitoria(controlador.getBatalhaCorrente());
         if (controlador.venceuOJogo()) {
-            Dialogos.mensagem(this, "Vitória final!",
-                    "O Dragão Ancestral foi derrotado! A masmorra está em paz — a crônica do grupo "
-                            + "termina aqui, vitoriosa.");
+            Dialogos.mensagem(this, "Vitória final!", resumo + "\n\n"
+                    + "A masmorra está em paz — a crônica do grupo termina aqui, vitoriosa.");
             navegador.mostrarTela(Tela.INICIAL);
         } else {
-            Dialogos.mensagem(this, "Vitória", "Vitória! O grupo se prepara para a próxima descida.");
+            Dialogos.mensagem(this, "Vitória", resumo + "\n\nO grupo se prepara para a próxima descida.");
             navegador.mostrarTela(Tela.INVENTARIO);
         }
+    }
+
+    /**
+     * Resumo da vitória com os mesmos números da Crônica: rodadas do contador
+     * que narra "— Rodada N —", XP da recompensa do monstro e os itens que
+     * de fato entraram no inventário.
+     */
+    private static String resumoDaVitoria(Batalha batalha) {
+        List<String> nomes = new ArrayList<>();
+        for (Item item : batalha.getLootColetado()) {
+            nomes.add(item.getNome());
+        }
+        return batalha.getMonstro().getNome() + " foi derrotado em " + rodadas(batalha.getRodada()) + ".\n"
+                + "XP ganho: " + batalha.getMonstro().getRecompensaXp() + " por herói de pé.\n"
+                + "Itens obtidos: " + (nomes.isEmpty() ? "nenhum" : String.join(", ", nomes)) + ".";
+    }
+
+    private static String rodadas(int quantidade) {
+        return quantidade + (quantidade == 1 ? " rodada" : " rodadas");
     }
 }
