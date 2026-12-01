@@ -1,0 +1,24 @@
+%% Diagrama de componentes e implantação — A Crônica da Masmorra
+%% Um único executável desktop (JVM 17); dados em arquivos texto ao lado do jogo.
+flowchart LR
+    subgraph PC["Computador do jogador · JVM 17 (implantação)"]
+        direction LR
+        APP["«componente»<br/><b>Inicialização</b><br/>rpg.app.Principal"]
+        GUI["«componente»<br/><b>Interface gráfica</b><br/>rpg.gui · Swing, CardLayout"]
+        CTRL["«componente»<br/><b>Controlador</b><br/>rpg.controlador.ControladorDeJogo"]
+        SERV["«componente»<br/><b>Serviços</b><br/>rpg.servico · batalha, grupos, monstros"]
+        MOD["«componente»<br/><b>Modelo de domínio</b><br/>rpg.modelo · personagens, itens, combate"]
+        PERS["«componente»<br/><b>Persistência</b><br/>rpg.persistencia"]
+        EXC["«componente»<br/><b>Exceções</b><br/>rpg.excecao"]
+        ARQ[("dados/grupos/*.txt<br/>dados/historico.txt")]
+        APP -- "monta e injeta" --> GUI
+        GUI -- "ações do jogador" --> CTRL
+        CTRL --> SERV
+        SERV --> MOD
+        SERV -- "RepositorioDeGrupos" --> PERS
+        CTRL -- "HistoricoDeBatalhas" --> PERS
+        PERS -- "lê e grava texto" --> ARQ
+        CTRL -. "propaga JogoException" .-> GUI
+        SERV -.-> EXC
+        PERS -.-> EXC
+    end
