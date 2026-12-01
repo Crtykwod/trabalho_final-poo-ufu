@@ -218,6 +218,7 @@ public class TelaDeBatalha extends JPanel {
         while (controlador.getBatalhaCorrente().getLootPendente() != null) {
             coletarProximoLoot();
         }
+        atualizar(); // a Crônica na tela mostra os itens guardados antes do resumo
         finalizarVitoria();
     }
 
