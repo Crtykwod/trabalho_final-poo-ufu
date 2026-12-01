@@ -1,6 +1,7 @@
 package rpg.gui;
 
 import java.awt.BorderLayout;
+import java.util.Arrays;
 import java.util.List;
 
 import javax.swing.BorderFactory;
@@ -22,6 +23,7 @@ import rpg.excecao.PersistenciaException;
 public class TelaDeHistorico extends JPanel {
 
     private static final String[] COLUNAS = {"Data", "Grupo", "Monstro", "Resultado", "Rodadas"};
+    private static final int COLUNA_RODADAS = 4;
 
     private final ControladorDeJogo controlador;
     private final Navegador navegador;
@@ -44,8 +46,16 @@ public class TelaDeHistorico extends JPanel {
             public boolean isCellEditable(int linha, int coluna) {
                 return false;
             }
+
+            /** Rodadas como número: o ordenador compara 9 antes de 10, não como texto. */
+            @Override
+            public Class<?> getColumnClass(int coluna) {
+                return coluna == COLUNA_RODADAS ? Integer.class : String.class;
+            }
         };
         JTable tabela = new JTable(modeloDaTabela);
+        // Clicar no cabeçalho ordena; clicar de novo inverte a ordem.
+        tabela.setAutoCreateRowSorter(true);
         tabela.setFont(Tema.CORPO);
         tabela.setBackground(Tema.PEDRA);
         tabela.setForeground(Tema.PERGAMINHO);
@@ -79,7 +89,18 @@ public class TelaDeHistorico extends JPanel {
         try {
             List<String> linhas = controlador.lerHistorico();
             for (String linha : linhas) {
-                modeloDaTabela.addRow(linha.split(";", COLUNAS.length));
+                String[] partes = linha.split(";", COLUNAS.length);
+                if (partes.length < COLUNAS.length) {
+                    continue; // linha incompleta: ignora em vez de quebrar a tela
+                }
+                // Cópia em Object[]: o String[] do split recusaria guardar um Integer.
+                Object[] campos = Arrays.copyOf(partes, partes.length, Object[].class);
+                try {
+                    campos[COLUNA_RODADAS] = Integer.valueOf(partes[COLUNA_RODADAS].trim());
+                } catch (NumberFormatException e) {
+                    continue; // rodadas ilegíveis: ignora a linha
+                }
+                modeloDaTabela.addRow(campos);
             }
         } catch (PersistenciaException e) {
             Dialogos.erro(this, e.getMessage());
