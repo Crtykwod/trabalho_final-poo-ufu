@@ -125,6 +125,7 @@ public class ServicoDeBatalha {
         }
         batalha.getGrupo().getInventario().adicionar(loot);
         batalha.removerLootPendente();
+        batalha.registrarLootColetado(loot);
         String narrativa = loot.getNome() + " guardado no inventário.";
         batalha.getCronica().adicionar(narrativa, TipoDeEvento.ITEM);
         return narrativa;

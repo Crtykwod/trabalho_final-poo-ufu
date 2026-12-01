@@ -31,6 +31,7 @@ public class Batalha {
     private int rodada = 1;
     private EstadoBatalha estado = EstadoBatalha.EM_ANDAMENTO;
     private final Deque<Item> lootPendente = new ArrayDeque<>();
+    private final List<Item> lootColetado = new ArrayList<>();
 
     public Batalha(GrupoDeHerois grupo, Monstro monstro) {
         this.grupo = grupo;
@@ -105,5 +106,14 @@ public class Batalha {
     /** Tira o próximo item da fila — foi coletado ou abandonado. */
     public void removerLootPendente() {
         lootPendente.poll();
+    }
+
+    /** Itens que de fato entraram no inventário nesta batalha (loot abandonado fica de fora). */
+    public List<Item> getLootColetado() {
+        return List.copyOf(lootColetado);
+    }
+
+    public void registrarLootColetado(Item item) {
+        lootColetado.add(item);
     }
 }

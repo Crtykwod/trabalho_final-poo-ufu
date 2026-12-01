@@ -156,11 +156,13 @@ classDiagram
             -rodada: int
             -estado: EstadoBatalha
             -lootPendente: Deque~Item~
+            -lootColetado: List~Item~
             +heroiDaVez() Heroi
             +concluirAcaoDoHeroiDaVez() void
             +rodadaTerminou() boolean
             +novaRodada() void
             +definirEstado(estado: EstadoBatalha) void
+            +registrarLootColetado(item: Item) void
             +definirLootPendente(itens: List~Item~) void
         }
         class Cronica {
