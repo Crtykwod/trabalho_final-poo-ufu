@@ -2,7 +2,7 @@
 
 > Documento de uso interno da equipe (8 alunos), para o dia da defesa. Não é o relatório
 > nem o contrato de arquitetura — é o **script de palco**: quem fala, o que aparece na
-> tela e o que dizer. Baseado em `docs/arquitetura.md` (§4 e §7) e `docs/relatorio/relatorio.md`
+> tela e o que dizer. Baseado em `docs/arquitetura.md` (§4 e §7) e `docs/poo/relatorio/relatorio.md`
 > (§3), ajustado ao jogo **como ele foi construído** (não como foi planejado — as duas
 > versões colidem em um ponto, marcado abaixo). Tempo total: **30 minutos**.
 
