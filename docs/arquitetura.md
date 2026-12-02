@@ -1,6 +1,7 @@
 # Arquitetura — A Crônica da Masmorra
 
-> Contrato de arquitetura do projeto final de POO. Java 17 + Swing, sem dependências
+> Contrato de arquitetura do projeto final de POO, atualizado no PDS junto com o código
+> (SCRUM-10, 11 e 13). Java 17 + Swing, sem dependências
 > externas (só o JDK). Código de domínio em português, **sem acentos em identificadores**
 > (acentos apenas em Strings exibidas na GUI e nos documentos). Este documento foi
 > produzido por um painel de design (3 propostas independentes julgadas contra o barema)
